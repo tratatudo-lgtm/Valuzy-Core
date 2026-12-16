@@ -1,0 +1,83 @@
+import { NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '../auth';
+
+const roleLabels: Record<string, string> = {
+  owner: 'Proprietário',
+  admin: 'Administrador',
+  commercial: 'Comercial',
+  technician: 'Técnico',
+  finance: 'Financeiro'
+};
+
+const upcomingModules = [
+  { section: 'Comercial', items: ['Clientes', 'Leads', 'Orçamentos'] },
+  { section: 'Operação', items: ['Ordens de trabalho', 'Agenda', 'Inventário'] },
+  { section: 'Financeiro', items: ['Faturação', 'Contas correntes'] }
+];
+
+export function AppLayout() {
+  const { user, logout } = useAuth();
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="sidebar-brand">
+          <div className="brand-mark small">V</div>
+          <div>
+            <strong>Valuzy</strong>
+            <span>Core</span>
+          </div>
+        </div>
+
+        <nav className="sidebar-nav" aria-label="Navegação principal">
+          <p className="nav-label">Geral</p>
+          <NavLink to="/" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+            <span className="nav-dot" />
+            Visão geral
+          </NavLink>
+
+          {upcomingModules.map((group) => (
+            <div key={group.section}>
+              <p className="nav-label">{group.section}</p>
+              {group.items.map((item) => (
+                <span key={item} className="nav-item disabled" aria-disabled="true">
+                  <span className="nav-dot" />
+                  {item}
+                  <em>breve</em>
+                </span>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className="sidebar-foot">
+          <p className="sidebar-tenant">{user.tenant.name}</p>
+          <p className="sidebar-user">
+            {user.name} · {roleLabels[user.role] ?? user.role}
+          </p>
+          <button className="link-button" type="button" onClick={() => void logout()}>
+            Terminar sessão
+          </button>
+        </div>
+      </aside>
+
+      <div className="workspace">
+        <header className="topbar">
+          <div>
+            <p className="eyebrow">Backoffice</p>
+            <h1>Visão geral</h1>
+          </div>
+          <span className="phase-badge">Fase 0 · Fundação</span>
+        </header>
+
+        <main className="content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

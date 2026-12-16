@@ -1,0 +1,44 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import helmet from 'helmet';
+import { config } from './config';
+import { AppError } from './lib/errors';
+import { authRouter } from './modules/auth/auth.routes';
+import { healthRouter } from './modules/health/health.routes';
+
+export const app = express();
+
+if (config.trustProxy) {
+  app.set('trust proxy', 1);
+}
+
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(
+  cors({
+    origin: config.webOrigin,
+    credentials: true
+  })
+);
+app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
+
+app.use('/api/health', healthRouter);
+app.use('/api/auth', authRouter);
+
+app.use((_req, res) => {
+  res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Rota não encontrada' } });
+});
+
+app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (error instanceof AppError) {
+    res.status(error.status).json({
+      error: { code: error.code, message: error.message, details: error.details }
+    });
+    return;
+  }
+
+  console.error('Unhandled request error', error);
+  res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Erro interno' } });
+});

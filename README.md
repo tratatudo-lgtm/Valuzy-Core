@@ -43,9 +43,28 @@ Um módulo só entra no produto se alimentar ou consumir este fluxo.
 
 O que não passa: chaves em código, `client_id` fixo, chamadas diretas ao Supabase a partir do browser para dados sensíveis, módulos simulados apresentados como reais.
 
+## Como correr
+
+Requisitos: Node 20+ e uma base Postgres (Supabase serve).
+
+```bash
+npm install
+
+# API
+cp apps/api/.env.example apps/api/.env
+# preencher DATABASE_URL, JWT_SECRET e dados de seed
+psql "$DATABASE_URL" -f supabase/migrations/0001_init.sql
+npm run seed --workspace @valuzy/api
+
+npm run dev:api
+npm run dev:web
+```
+
+A API fica em `http://localhost:4000` e a web em `http://localhost:5173`, com proxy de `/api`.
+
 ## Estado
 
-Base criada. Sem código de aplicação ainda. O plano está em [`docs/`](docs/):
+Fase 0 montada: estrutura, autenticação com sessão em cookie, schema inicial, migrações, seed e interface de entrada. Ainda sem módulos de negócio. O plano está em [`docs/`](docs/):
 
 - [`docs/arquitetura.md`](docs/arquitetura.md) — módulos, fronteiras e decisões técnicas
 - [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md) — entidades e relações
