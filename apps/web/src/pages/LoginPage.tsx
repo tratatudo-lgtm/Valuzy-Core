@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { ApiError } from '../lib/api';
 
@@ -93,6 +93,7 @@ export function LoginPage() {
             {submitting ? 'A entrar…' : 'Entrar'}
           </button>
 
+          <Link className="users-link" to="/staff/recover-password">Recuperar palavra-passe</Link>
           <p className="login-note">Acesso exclusivo a funcionários autorizados. As contas são criadas pela administração.</p>
         </form>
       </section>

@@ -23,14 +23,15 @@ export async function login(email: string, password: string): Promise<{ token: s
     config.sessionHours
   );
 
-  await registerSession(token, record.id, config.sessionHours);
+  if (!await registerSession(token, record.id, config.sessionHours, record.password_hash)) return null;
   return {
     token,
     user: {
       id: record.id,
       name: record.name,
       email: record.email,
-      role: record.role
+      role: record.role,
+      mustChangePassword: record.mustChangePassword
     }
   };
 }

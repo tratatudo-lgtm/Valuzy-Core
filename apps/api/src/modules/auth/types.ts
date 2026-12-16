@@ -5,6 +5,7 @@ export type Role = (typeof ROLES)[number];
 export type AuthContext = {
   userId: string;
   role: Role;
+  mustChangePassword?: boolean;
 };
 
 export type SessionUser = {
@@ -12,4 +13,5 @@ export type SessionUser = {
   name: string;
   email: string;
   role: Role;
+  mustChangePassword: boolean;
 };

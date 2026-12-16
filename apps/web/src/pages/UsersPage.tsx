@@ -14,6 +14,7 @@ export function UsersPage() {
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [recovery, setRecovery] = useState<{name:string;code:string}|null>(null);
 
   async function load() {
     setError('');
@@ -46,6 +47,16 @@ export function UsersPage() {
     finally { setBusy(false); }
   }
 
+  async function issue(user: UserRow) {
+    if (!window.confirm('Confirme a identidade de ' + user.name + ' antes de gerar o código. Continuar?')) return;
+    setBusy(true);setError('');setRecovery(null);
+    try {
+      const result = await apiRequest<{code:string}>('/passwords/issue/'+user.id,{method:'POST'});
+      setRecovery({name:user.name,code:result.code});
+    } catch(e){setError(e instanceof Error?e.message:'Erro ao gerar código.');}
+    finally{setBusy(false);}
+  }
+
   const filtered = data?.users.filter(u => (u.name + ' ' + u.email).toLowerCase().includes(search.toLowerCase())) ?? [];
 
   return <div className="dashboard users-page">
@@ -57,6 +68,7 @@ export function UsersPage() {
       <p className="muted">Apenas contas criadas por responsáveis autorizados podem aceder ao portal.</p>
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="users-notice" role="status">{notice}</p>}
+      {recovery && <section className="users-form"><strong>Código para {recovery.name}</strong><p className="muted">Entregue por canal seguro. Válido por 30 minutos.</p><input readOnly value={recovery.code} aria-label="Código de recuperação" onFocus={e=>e.target.select()} /><button className="button users-secondary" onClick={()=>setRecovery(null)}>Fechar código</button></section>}
       {showForm && data && <UserForm roles={data.roles} busy={busy} onCreate={create} />}
     </section>
     <section className="card">
@@ -67,6 +79,7 @@ export function UsersPage() {
           <div className="user-info"><strong>{user.name}</strong><span>{user.email}</span><span>{roleNames[user.role]}</span></div>
           <div className="user-actions">
             <span className={'user-status ' + user.status}>{user.status === 'active' ? 'Ativo' : 'Suspenso'}</span>
+            {user.status==='active' && <button type="button" className="button users-secondary" disabled={busy} onClick={()=>void issue(user)}>Recuperar acesso</button>}
             <button type="button" className="button users-secondary" disabled={busy} onClick={() => void toggle(user)}>{user.status === 'active' ? 'Suspender' : 'Reativar'}</button>
           </div>
         </li>

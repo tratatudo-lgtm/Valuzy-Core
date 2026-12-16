@@ -17,7 +17,7 @@ export function readToken(req: Request): string | null {
   return typeof cookie === 'string' && cookie.length > 0 ? cookie : null;
 }
 
-export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+export async function requireSession(req: Request, _res: Response, next: NextFunction): Promise<void> {
   const token = readToken(req);
 
   if (!token) {
@@ -35,9 +35,17 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
   try {
     const user = await resolveSession(token, claim.sub);
     if (!user) { next(unauthorized()); return; }
-    req.auth = { userId: user.id, role: user.role };
+    req.auth = { userId: user.id, role: user.role, mustChangePassword: user.mustChangePassword };
     next();
   } catch (error) { next(error); }
+}
+
+export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+  await requireSession(req, res, (error?: unknown) => {
+    if (error) return next(error);
+    if (req.auth?.mustChangePassword) return next(forbidden('Altere a palavra-passe inicial antes de continuar.'));
+    next();
+  });
 }
 
 export function requireRole(...roles: Role[]) {

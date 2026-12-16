@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { config } from '../../config';
 import { AppError, unauthorized } from '../../lib/errors';
-import { requireAuth, readToken, SESSION_COOKIE } from '../../middleware/auth';
+import { requireSession, readToken, SESSION_COOKIE } from '../../middleware/auth';
 import { revokeSession } from './session.repository';
 import { getSessionUser, login } from './auth.service';
 
@@ -51,7 +51,7 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
   }
 });
 
-authRouter.get('/me', requireAuth, async (req, res, next) => {
+authRouter.get('/me', requireSession, async (req, res, next) => {
   try {
     const auth = req.auth;
     if (!auth) {

@@ -34,8 +34,9 @@ export async function createUser(actorId: string, input: { name: string; email: 
 
 export async function changeStatus(actorId: string, targetId: string, roles: readonly ManagedRole[], status: UserRow['status']) {
   return withTransaction(async client => {
+    await client.query('select pg_advisory_xact_lock(hashtextextended($1,0))',[targetId]);
     const { rows } = await client.query<UserRow>(
-      `update valuzy_core.users set status=$1 where id=$2 and id<>$3 and role=any($4::text[]) returning ${fields}`, [status,targetId,actorId,roles]
+      `update valuzy_core.users set status=$1, reset_digest=null, reset_expires_at=null where id=$2 and id<>$3 and role=any($4::text[]) returning ${fields}`, [status,targetId,actorId,roles]
     );
     const user = rows[0];
     if (!user) throw notFound('Conta não encontrada ou não gerível.');

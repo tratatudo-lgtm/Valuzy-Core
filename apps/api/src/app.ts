@@ -11,6 +11,8 @@ import { developerRouter } from './modules/developer/developer.routes';
 
 import { usersRouter } from './modules/users/users.routes';
 
+import { passwordRouter } from './modules/passwords/password.routes';
+
 export const app = express();
 
 if (config.trustProxy) {
@@ -41,6 +43,7 @@ app.use((req, _res, next) => {
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/passwords', passwordRouter);
 app.use('/api/developer', developerRouter);
 app.use('/api/users', usersRouter);
 

@@ -22,7 +22,7 @@ export function UserForm({ roles, busy, onCreate }: {
     <label className="field">Perfil<select value={role} onChange={e => setRole(e.target.value as ManagedRole)}>{roles.map(r => <option key={r} value={r}>{roleNames[r]}</option>)}</select></label>
     <label className="field">Palavra-passe inicial<input type={visible ? 'text' : 'password'} required minLength={12} maxLength={72} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
     <label className="users-show"><input type="checkbox" checked={visible} onChange={e => setVisible(e.target.checked)} /> Mostrar palavra-passe</label>
-    <p className="muted small">Use uma palavra-passe única, com pelo menos 12 caracteres, e entregue-a por um canal seguro. O envio por email ainda não está disponível.</p>
+    <p className="muted small">Use uma palavra-passe única, com pelo menos 12 caracteres, e entregue-a por um canal seguro. O funcionário terá de a alterar no primeiro acesso.</p>
     <button className="button primary" disabled={busy || new TextEncoder().encode(password).length > 72} type="submit">{busy ? 'A criar…' : 'Guardar conta'}</button>
   </form>;
 }

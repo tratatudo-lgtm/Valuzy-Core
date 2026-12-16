@@ -8,6 +8,8 @@ import { DeveloperPage } from './pages/DeveloperPage';
 
 import { UsersPage } from './pages/UsersPage';
 
+import { ChangePasswordPage, RecoverPasswordPage } from './pages/PasswordPages';
+
 function UsersRoute() {
   const { user } = useAuth();
   return user && ['developer', 'admin'].includes(user.role)
@@ -35,6 +37,7 @@ function ProtectedRoute() {
     return <Navigate to="/staff/login" replace />;
   }
 
+  if (user.mustChangePassword) return <Navigate to="/staff/change-password" replace />;
   return <Outlet />;
 }
 
@@ -43,6 +46,8 @@ export function App() {
     <Routes>
       <Route path="/login" element={<Navigate to="/staff/login" replace />} />
       <Route path="/staff/login" element={<LoginPage />} />
+      <Route path="/staff/change-password" element={<ChangePasswordPage />} />
+      <Route path="/staff/recover-password" element={<RecoverPasswordPage />} />
       <Route path="/" element={<Navigate to="/staff" replace />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/staff" element={<AppLayout />}>

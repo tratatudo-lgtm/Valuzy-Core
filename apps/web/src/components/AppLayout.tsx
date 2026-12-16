@@ -58,6 +58,10 @@ export function AppLayout() {
             </NavLink>
           )}
 
+          <NavLink onClick={() => setMenuOpen(false)} to="/staff/change-password" className="nav-item">
+            <span className="nav-dot" /> Alterar palavra-passe
+          </NavLink>
+
           {upcomingModules.map((group) => (
             <div key={group.section}>
               <p className="nav-label">{group.section}</p>
