@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../lib/api';
 
@@ -46,7 +47,8 @@ export function DeveloperPage() {
       </section>
       <section className="card">
         <h3>Acessos e segurança</h3>
-        <p className="muted">Perfil de programador exclusivo. A gestão de funcionários e permissões será integrada na próxima etapa.</p>
+        <p className="muted">Perfil de programador exclusivo. Gere os acessos internos sem alterar a administração da empresa.</p>
+        <Link className="users-link" to="/staff/users">Gerir utilizadores</Link>
       </section>
     </div>
   );

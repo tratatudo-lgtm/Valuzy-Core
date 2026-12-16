@@ -9,6 +9,8 @@ import { healthRouter } from './modules/health/health.routes';
 
 import { developerRouter } from './modules/developer/developer.routes';
 
+import { usersRouter } from './modules/users/users.routes';
+
 export const app = express();
 
 if (config.trustProxy) {
@@ -40,6 +42,7 @@ app.use((req, _res, next) => {
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/developer', developerRouter);
+app.use('/api/users', usersRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Rota não encontrada' } });

@@ -6,6 +6,14 @@ import { LoginPage } from './pages/LoginPage';
 
 import { DeveloperPage } from './pages/DeveloperPage';
 
+import { UsersPage } from './pages/UsersPage';
+
+function UsersRoute() {
+  const { user } = useAuth();
+  return user && ['developer', 'admin'].includes(user.role)
+    ? <UsersPage /> : <Navigate to="/staff" replace />;
+}
+
 function DeveloperRoute() {
   const { user } = useAuth();
   return user?.role === 'developer' ? <DeveloperPage /> : <Navigate to="/staff" replace />;
@@ -40,6 +48,7 @@ export function App() {
         <Route path="/staff" element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="developer" element={<DeveloperRoute />} />
+          <Route path="users" element={<UsersRoute />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/staff" replace />} />

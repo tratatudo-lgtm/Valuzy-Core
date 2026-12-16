@@ -19,7 +19,8 @@ const upcomingModules = [
 
 export function AppLayout() {
   const { user, logout } = useAuth();
-  const developerPage = useLocation().pathname === '/staff/developer';
+  const pathname = useLocation().pathname;
+  const pageTitle = pathname === '/staff/developer' ? 'Painel do programador' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
   const [menuOpen, setMenuOpen] = useState(false);
 
   if (!user) {
@@ -48,6 +49,12 @@ export function AppLayout() {
           {user.role === 'developer' && (
             <NavLink onClick={() => setMenuOpen(false)} to="/staff/developer" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
               <span className="nav-dot" /> Painel do programador
+            </NavLink>
+          )}
+
+          {['developer', 'admin'].includes(user.role) && (
+            <NavLink onClick={() => setMenuOpen(false)} to="/staff/users" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+              <span className="nav-dot" /> Utilizadores
             </NavLink>
           )}
 
@@ -80,7 +87,7 @@ export function AppLayout() {
         <header className="topbar">
           <div>
             <p className="eyebrow">Portal de funcionários</p>
-            <h1>{developerPage ? 'Painel do programador' : 'Visão geral'}</h1>
+            <h1>{pageTitle}</h1>
           </div>
           <span className="phase-badge">Fase 0 · Fundação</span>
         </header>
