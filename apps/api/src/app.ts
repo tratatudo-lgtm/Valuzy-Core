@@ -23,6 +23,17 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
+// Browser mutations must originate from the configured web application.
+app.use((req, _res, next) => {
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    const origin = req.get('origin');
+    if ((origin && origin !== config.webOrigin) || req.get('sec-fetch-site') === 'cross-site' || (req.cookies?.valuzy_session && !origin)) {
+      next(new AppError(403, 'INVALID_ORIGIN', 'Origem não autorizada'));
+      return;
+    }
+  }
+  next();
+});
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);

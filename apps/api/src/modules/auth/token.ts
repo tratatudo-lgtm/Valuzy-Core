@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { ROLES, type Role } from './types';
 
@@ -14,6 +15,7 @@ const isRole = (value: unknown): value is Role => ROLES.includes(value as Role);
 export function signSession(claim: SessionClaim, secret: string, expiresInHours: number): string {
   return jwt.sign(claim, secret, {
     algorithm: 'HS256',
+    jwtid: randomUUID(),
     issuer: ISSUER,
     audience: AUDIENCE,
     expiresIn: `${expiresInHours}h`

@@ -1,3 +1,4 @@
+import { registerSession } from './session.repository';
 import { config } from '../../config';
 import { findLoginRecord, findSessionUser } from './auth.repository';
 import { verifyPassword } from './password';
@@ -22,6 +23,7 @@ export async function login(email: string, password: string): Promise<{ token: s
     config.sessionHours
   );
 
+  await registerSession(token, record.id, config.sessionHours);
   return {
     token,
     user: {
