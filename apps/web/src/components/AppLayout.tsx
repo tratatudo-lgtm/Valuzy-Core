@@ -35,7 +35,7 @@ export function AppLayout() {
 
         <nav className="sidebar-nav" aria-label="Navegação principal">
           <p className="nav-label">Geral</p>
-          <NavLink to="/" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <NavLink to="/staff" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
             <span className="nav-dot" />
             Visão geral
           </NavLink>
@@ -68,7 +68,7 @@ export function AppLayout() {
       <div className="workspace">
         <header className="topbar">
           <div>
-            <p className="eyebrow">Backoffice</p>
+            <p className="eyebrow">Portal de funcionários</p>
             <h1>Visão geral</h1>
           </div>
           <span className="phase-badge">Fase 0 · Fundação</span>

@@ -11,7 +11,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/staff" replace />;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -52,7 +52,7 @@ export function LoginPage() {
       <section className="login-panel">
         <form className="login-form" onSubmit={handleSubmit}>
           <div>
-            <p className="eyebrow">Backoffice</p>
+            <p className="eyebrow">Portal de funcionários</p>
             <h2>Entrar</h2>
             <p className="muted">Use as credenciais da sua conta.</p>
           </div>
@@ -72,12 +72,12 @@ export function LoginPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="nome@valuzy.pt"
+              placeholder="nome@exemplo.pt"
             />
           </label>
 
           <label className="field">
-            <span>Password</span>
+            <span>Palavra-passe</span>
             <input
               type="password"
               name="password"
@@ -93,7 +93,7 @@ export function LoginPage() {
             {submitting ? 'A entrar…' : 'Entrar'}
           </button>
 
-          <p className="login-note">Acesso restrito. Sessão válida durante 12 horas.</p>
+          <p className="login-note">Acesso exclusivo a funcionários autorizados. As contas são criadas pela administração.</p>
         </form>
       </section>
     </main>

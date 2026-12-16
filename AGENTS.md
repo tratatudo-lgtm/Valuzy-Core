@@ -10,3 +10,7 @@
 - Não iniciar serviços pagos sem autorização.
 - Endereço oficial: https://valuzy.duckdns.org.
 - Manter o deployment Docker isolado dos outros serviços Oracle.
+
+- Portal interno em /staff, sem registo público. Apenas proprietário e administradores autorizados criam funcionários.
+- Portal de clientes futuro com autenticação, sessões e autorização independentes; não reutilizar sessões de funcionários.
+- Recuperação de palavra-passe de funcionários não permite criar contas nem alterar perfis.

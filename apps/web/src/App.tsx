@@ -17,7 +17,7 @@ function ProtectedRoute() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/staff/login" replace />;
   }
 
   return <Outlet />;
@@ -26,13 +26,15 @@ function ProtectedRoute() {
 export function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={<Navigate to="/staff/login" replace />} />
+      <Route path="/staff/login" element={<LoginPage />} />
+      <Route path="/" element={<Navigate to="/staff" replace />} />
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<AppLayout />}>
+        <Route path="/staff" element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/staff" replace />} />
     </Routes>
   );
 }
