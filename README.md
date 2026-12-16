@@ -53,8 +53,8 @@ npm install
 # API
 cp apps/api/.env.example apps/api/.env
 # preencher DATABASE_URL, JWT_SECRET e dados de seed
-## Em ambiente novo, executar as três migrações com credenciais administrativas.
-## No Supabase existente já foram aplicadas em conjunto; não repetir.
+## Em ambiente novo, aplicar as migrações versionadas por ordem com credenciais administrativas.
+## No Supabase existente não repetir migrações já aplicadas.
 ## DATABASE_URL da API deve usar valuzy_app, nunca postgres.
 # Seed exige uma credencial administrativa temporária.
 npm run seed --workspace @valuzy/api
@@ -67,23 +67,14 @@ A API fica em `http://localhost:4000` e a web em `http://localhost:5173`, com pr
 
 ## Estado
 
-Fase 0 em curso, ainda não completa.
+Fase 0 implementada; Fase 1 comercial iniciada.
 
-Implementado no código:
+- Autenticação e sessão em cookie, sessões revogáveis, perfis, gestão de utilizadores, permissões por módulo e recuperação por código.
+- Auditoria de acessos e alterações administrativas, consulta protegida.
+- CRM de clientes com pesquisa, criação, edição, arquivo, reativação e autoria; permissões avaliadas na API e na base de dados.
+- Backend Node/Express e frontend React em Docker, com migrações versionadas no schema isolado `valuzy_core`.
 
-- Estrutura do repositório, configuração por ambiente e script de seed.
-- Schema inicial `users` e `audit_log`, com migração versionada.
-- Login, logout e sessão em cookie, com perfis de utilizador.
-- Esqueleto da API, validação de entrada e tratamento de erros.
-- Ecrã de entrada e shell do backoffice.
-- Testes unitários de password e de sessão; typecheck e build passam.
-
-Pendente para fechar a Fase 0:
-
-- Permissões efetivas por perfil: `requireRole` existe, mas nenhuma rota o usa e não há testes de autorização.
-- Auditoria a escrever em `audit_log`: a tabela existe, mas ainda não há registos.
-- Frente pública: existe apenas o backoffice e o ecrã de entrada.
-- Validação ponta a ponta contra uma base real: aplicar migração, correr seed e confirmar login/logout.
+Ainda por implementar: pedidos públicos e internos, leads, visitas técnicas, orçamentos, portal do cliente e módulos operacionais. A recuperação por email depende da configuração de um serviço de envio.
 
 O plano está em [`docs/`](docs/):
 

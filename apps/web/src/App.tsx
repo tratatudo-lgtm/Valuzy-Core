@@ -14,6 +14,8 @@ import { PermissionsPage } from './pages/PermissionsPage';
 
 import { AuditPage } from './pages/AuditPage';
 
+import { ClientsPage } from './pages/ClientsPage';
+
 function AuditRoute() {
   const {user}=useAuth();
   return user && ['developer','admin'].includes(user.role)
@@ -71,6 +73,7 @@ export function App() {
           <Route path="developer" element={<DeveloperRoute />} />
           <Route path="users" element={<UsersRoute />} />
           <Route path="audit" element={<AuditRoute/>} />
+          <Route path="clients" element={<ClientsPage/>} />
           <Route path="users/:id/permissions" element={<PermissionsRoute/>} />
         </Route>
       </Route>

@@ -5,7 +5,7 @@ const foundation = [
   { label: 'Autenticação, sessão e perfis', status: 'Concluído' },
   { label: 'Schema inicial e migrações', status: 'Concluído' },
   { label: 'Perfis de utilizador', status: 'Concluído' },
-  { label: 'Primeiro módulo de negócio', status: 'A seguir' }
+  { label: 'Primeiro módulo de negócio', status: 'Concluído' }
 ];
 
 const flow = ['Pedido', 'Orçamento', 'Ordem de trabalho', 'Fatura', 'Pagamento'];
@@ -20,8 +20,7 @@ export function DashboardPage() {
           <p className="eyebrow">Sessão iniciada</p>
           <h2>Olá, {user?.name.split(' ')[0]}.</h2>
           <p className="muted">
-            A fundação do Valuzy Core está montada. O próximo passo é o fluxo comercial: da entrada do pedido
-            ao orçamento aprovado.
+            A gestão de clientes já está disponível. O próximo passo é ligar os pedidos aos clientes e aos orçamentos.
           </p>
         </div>
         <div className="hero-meta">
@@ -52,7 +51,7 @@ export function DashboardPage() {
         <section className="card">
           <div className="card-head">
             <h3>Fase 0 · Fundação</h3>
-            <span className="tag">Em curso</span>
+            <span className="tag">Concluída</span>
           </div>
           <ul className="checklist">
             {foundation.map((item) => (
@@ -84,10 +83,9 @@ export function DashboardPage() {
 
       <section className="empty-state">
         <p className="eyebrow">Módulos de negócio</p>
-        <h3>Ainda sem dados operacionais</h3>
+        <h3>Gestão de clientes</h3>
         <p className="muted">
-          Clientes, ordens de trabalho e faturação entram nas fases seguintes. Esta área passa a mostrar a
-          operação real quando o primeiro módulo estiver ligado.
+          A ficha de cliente está disponível no menu, conforme as permissões do utilizador.
         </p>
       </section>
     </div>

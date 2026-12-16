@@ -50,7 +50,7 @@ export function AuditPage(){
           <option value="">Todos os eventos</option>
           {Object.entries(auditLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </select></label>
-        <label className="field">Utilizador afetado<input maxLength={120} value={name} onChange={e=>setName(e.target.value)} placeholder="Pesquisar por nome"/></label>
+        <label className="field">Nome do registo<input maxLength={120} value={name} onChange={e=>setName(e.target.value)} placeholder="Pesquisar por nome"/></label>
         <button className="button primary" disabled={busy} type="submit">Aplicar filtros</button>
         <button className="button users-secondary" disabled={busy} type="button" onClick={()=>{setAction('');setName('');setFilters({action:'',name:''});}}>Limpar / atualizar</button>
       </form>
@@ -62,7 +62,7 @@ export function AuditPage(){
       <ul className="audit-list">{events.map(event=><li key={event.id}>
         <div className="audit-event-head"><strong>{auditLabels[event.action]}</strong><time dateTime={event.createdAt}>{auditDate(event.createdAt)}</time></div>
         <span>Por: {event.actor}</span>
-        {event.target && event.target!==event.actor&&<span>Utilizador: {event.target}</span>}
+        {event.target && event.target!==event.actor&&<span>{event.entity==='client'?'Cliente':'Utilizador'}: {event.target}</span>}
         {auditDetail(event.detail)&&<span>Alteração: {auditDetail(event.detail)}</span>}
       </li>)}</ul>
       {busy&&<p className="muted" role="status">A carregar…</p>}

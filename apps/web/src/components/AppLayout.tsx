@@ -17,7 +17,7 @@ const roleLabels: Record<string, string> = {
 export function AppLayout() {
   const { user, logout } = useAuth();
   const pathname = useLocation().pathname;
-  const pageTitle = pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
+  const pageTitle = pathname === '/staff/clients' ? 'Clientes' : pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
   const [menuOpen, setMenuOpen] = useState(false);
   const [access,setAccess]=useState<PermissionsData|null>(null);
   useEffect(()=>{
@@ -81,7 +81,9 @@ export function AppLayout() {
           {upcomingModules.map((group) => (
             <div key={group.section}>
               <p className="nav-label">{group.section}</p>
-              {group.items.map((item) => (
+              {group.items.map((item) => item==='Clientes' ? (
+                <NavLink key={item} to="/staff/clients" onClick={()=>setMenuOpen(false)} className={({isActive})=>`nav-item${isActive?' active':''}`}><span className="nav-dot"/>Clientes</NavLink>
+              ) : (
                 <span key={item} className="nav-item disabled" aria-disabled="true">
                   <span className="nav-dot" />
                   {item}
@@ -109,7 +111,7 @@ export function AppLayout() {
             <p className="eyebrow">Portal de funcionários</p>
             <h1>{pageTitle}</h1>
           </div>
-          <span className="phase-badge">Fase 0 · Fundação</span>
+          <span className="phase-badge">Fase 1 · Comercial</span>
         </header>
 
         <main className="content">
