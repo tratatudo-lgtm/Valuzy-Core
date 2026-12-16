@@ -1,12 +1,11 @@
 # Modelo de dados
 
-Primeira proposta, centrada na ordem de trabalho. Todos os registos de negócio levam `tenant_id`, `created_at`, `updated_at` e autoria.
+Primeira proposta, centrada na ordem de trabalho. Todos os registos de negócio levam `created_at`, `updated_at` e autoria.
 
 ## Identidade e acesso
 
-- **tenant** — a empresa. Nome, dados fiscais, configuração.
-- **user** — utilizador do backoffice. Email, nome, estado.
-- **membership** — liga utilizador a tenant, com perfil.
+- **company** — dados da empresa. Um só registo: nome, dados fiscais, contactos, configuração.
+- **user** — utilizador do backoffice. Email, nome, perfil, estado.
 - **role / permission** — perfis e permissões por módulo.
 - **client_user** — liga um utilizador externo a um cliente do portal.
 
@@ -60,7 +59,7 @@ Primeira proposta, centrada na ordem de trabalho. Todos os registos de negócio 
 
 - **email_account** — conta de email, configuração cifrada, estado de sincronização.
 - **email_message** — mensagem sincronizada, ligação a lead, cliente ou ordem de trabalho.
-- **integration** — configuração de WhatsApp, IA e assinatura, por tenant.
+- **integration** — configuração de WhatsApp, IA e assinatura.
 - **audit_log** — ações relevantes, utilizador, entidade, antes e depois.
 
 ## Relações principais

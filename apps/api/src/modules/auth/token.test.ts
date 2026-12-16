@@ -6,14 +6,14 @@ const otherSecret = 'another-secret-with-at-least-32-chars';
 
 describe('sessão', () => {
   it('assina e verifica os dados da sessão', () => {
-    const token = signSession({ sub: 'user-1', tid: 'tenant-1', role: 'admin' }, secret, 1);
+    const token = signSession({ sub: 'user-1', role: 'admin' }, secret, 1);
     const claim = verifySession(token, secret);
 
-    expect(claim).toEqual({ sub: 'user-1', tid: 'tenant-1', role: 'admin' });
+    expect(claim).toEqual({ sub: 'user-1', role: 'admin' });
   });
 
   it('rejeita token assinado com outro segredo', () => {
-    const token = signSession({ sub: 'user-1', tid: 'tenant-1', role: 'admin' }, secret, 1);
+    const token = signSession({ sub: 'user-1', role: 'admin' }, secret, 1);
     expect(verifySession(token, otherSecret)).toBeNull();
   });
 
@@ -22,11 +22,7 @@ describe('sessão', () => {
   });
 
   it('rejeita papel desconhecido', () => {
-    const token = signSession(
-      { sub: 'user-1', tid: 'tenant-1', role: 'unknown' as never },
-      secret,
-      1
-    );
+    const token = signSession({ sub: 'user-1', role: 'unknown' as never }, secret, 1);
     expect(verifySession(token, secret)).toBeNull();
   });
 });

@@ -57,7 +57,7 @@ authRouter.get('/me', requireAuth, async (req, res, next) => {
       throw unauthorized();
     }
 
-    const user = await getSessionUser(auth.userId, auth.tenantId);
+    const user = await getSessionUser(auth.userId);
 
     if (!user) {
       res.clearCookie(SESSION_COOKIE, { path: '/' });

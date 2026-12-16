@@ -5,9 +5,4 @@ export type SessionUser = {
   name: string;
   email: string;
   role: Role;
-  tenant: {
-    id: string;
-    name: string;
-    slug: string;
-  };
 };

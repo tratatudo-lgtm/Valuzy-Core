@@ -17,7 +17,7 @@ export async function login(email: string, password: string): Promise<{ token: s
   }
 
   const token = signSession(
-    { sub: record.id, tid: record.tenant_id, role: record.role },
+    { sub: record.id, role: record.role },
     config.jwtSecret,
     config.sessionHours
   );
@@ -28,12 +28,11 @@ export async function login(email: string, password: string): Promise<{ token: s
       id: record.id,
       name: record.name,
       email: record.email,
-      role: record.role,
-      tenant: { id: record.tenant_id, name: record.tenant_name, slug: record.tenant_slug }
+      role: record.role
     }
   };
 }
 
-export async function getSessionUser(userId: string, tenantId: string): Promise<SessionUser | null> {
-  return findSessionUser(userId, tenantId);
+export async function getSessionUser(userId: string): Promise<SessionUser | null> {
+  return findSessionUser(userId);
 }

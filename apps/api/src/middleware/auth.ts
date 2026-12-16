@@ -31,7 +31,7 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
     return;
   }
 
-  req.auth = { userId: claim.sub, tenantId: claim.tid, role: claim.role };
+  req.auth = { userId: claim.sub, role: claim.role };
   next();
 }
 

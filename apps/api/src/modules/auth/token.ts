@@ -6,7 +6,6 @@ const AUDIENCE = 'valuzy-web';
 
 export type SessionClaim = {
   sub: string;
-  tid: string;
   role: Role;
 };
 
@@ -33,14 +32,13 @@ export function verifySession(token: string, secret: string): SessionClaim | nul
       return null;
     }
 
-    const tid = decoded.tid;
     const role = decoded.role;
 
-    if (typeof tid !== 'string' || !isRole(role)) {
+    if (!isRole(role)) {
       return null;
     }
 
-    return { sub: decoded.sub, tid, role };
+    return { sub: decoded.sub, role };
   } catch {
     return null;
   }

@@ -39,7 +39,7 @@ Um módulo só entra no produto se alimentar ou consumir este fluxo.
 | --- | --- |
 | `Valuzy` | Frente pública: site, marcação, pedido de orçamento, portal do cliente, wizard de fatura |
 | `Valuzy-VLN` | Domínio de clientes, orçamentos, obras, ordens de trabalho, inventário, fornecedores, email e análise por IA |
-| `Diamante` | Padrões de autenticação, migrações SQL, RLS, testes e separação de rotas |
+| `Diamante` | Padrões de autenticação, migrações SQL, testes e separação de rotas |
 
 O que não passa: chaves em código, `client_id` fixo, chamadas diretas ao Supabase a partir do browser para dados sensíveis, módulos simulados apresentados como reais.
 
@@ -74,8 +74,8 @@ Fase 0 montada: estrutura, autenticação com sessão em cookie, schema inicial,
 
 1. Nenhum segredo no repositório. Tudo por variáveis de ambiente.
 2. Nenhuma rota sem autenticação, exceto as públicas explicitamente marcadas.
-3. Schema só por migrações versionadas, com RLS por tenant.
+3. Schema só por migrações versionadas, com testes.
 4. Nada de módulo simulado com aparência de real: ou funciona, ou está marcado como indisponível.
 5. Cada fase termina com testes e com a app a correr ponta a ponta.
 6. Base de dados dedicada: um projeto Supabase só para o Valuzy Core, sem partilhar tabelas, chaves ou dados com o Diamante, o Valuzy antigo ou qualquer outro projeto.
-7. Multi-tenant dentro dessa base, não uma base por cliente: o isolamento entre empresas faz-se por `tenant_id` e RLS.
+7. Single-tenant: o sistema serve apenas a Valuzy. Se um dia houver um segundo cliente, a generalização é uma migração planeada, não uma suposição.

@@ -55,7 +55,7 @@ export function AppLayout() {
         </nav>
 
         <div className="sidebar-foot">
-          <p className="sidebar-tenant">{user.tenant.name}</p>
+          <p className="sidebar-company">Valuzy</p>
           <p className="sidebar-user">
             {user.name} · {roleLabels[user.role] ?? user.role}
           </p>

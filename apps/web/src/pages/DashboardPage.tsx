@@ -4,7 +4,7 @@ const foundation = [
   { label: 'Estrutura do projeto e API', status: 'Concluído' },
   { label: 'Autenticação, sessão e perfis', status: 'Concluído' },
   { label: 'Schema inicial e migrações', status: 'Concluído' },
-  { label: 'Políticas de isolamento por tenant', status: 'Preparado' },
+  { label: 'Perfis de utilizador', status: 'Concluído' },
   { label: 'Primeiro módulo de negócio', status: 'A seguir' }
 ];
 
@@ -26,7 +26,7 @@ export function DashboardPage() {
         </div>
         <div className="hero-meta">
           <span>Empresa</span>
-          <strong>{user?.tenant.name}</strong>
+          <strong>Valuzy</strong>
           <span>Ambiente</span>
           <strong>Desenvolvimento</strong>
         </div>

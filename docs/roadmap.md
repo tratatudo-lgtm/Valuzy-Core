@@ -9,11 +9,11 @@ Objetivo: base segura onde tudo o resto assenta.
 - Estrutura do repositório, ambientes e variáveis.
 - Schema inicial e migrações versionadas.
 - Autenticação, sessão, perfis e permissões.
-- Tenancy e RLS com testes.
+- Perfis e permissões com testes.
 - Esqueleto da API, tratamento de erros, validação e auditoria.
 - Layout do backoffice e frente pública.
 
-Critério de saída: entrar, sair, papéis diferentes veem coisas diferentes, dados de um tenant não aparecem noutro.
+Critério de saída: entrar, sair, e cada perfil só acede ao que lhe compete.
 
 ## Fase 1 — Comercial
 
