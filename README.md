@@ -77,3 +77,5 @@ Fase 0 montada: estrutura, autenticação com sessão em cookie, schema inicial,
 3. Schema só por migrações versionadas, com RLS por tenant.
 4. Nada de módulo simulado com aparência de real: ou funciona, ou está marcado como indisponível.
 5. Cada fase termina com testes e com a app a correr ponta a ponta.
+6. Base de dados dedicada: um projeto Supabase só para o Valuzy Core, sem partilhar tabelas, chaves ou dados com o Diamante, o Valuzy antigo ou qualquer outro projeto.
+7. Multi-tenant dentro dessa base, não uma base por cliente: o isolamento entre empresas faz-se por `tenant_id` e RLS.

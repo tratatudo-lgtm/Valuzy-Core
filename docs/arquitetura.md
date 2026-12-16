@@ -59,6 +59,7 @@ A regra que evita repetir os erros anteriores: **o browser nunca fala diretament
 4. **Estados explícitos.** Orçamento e ordem de trabalho têm máquinas de estados definidas, não campos livres.
 5. **Integrações atrás de interface.** Email, WhatsApp, IA e assinatura ficam isolados para poderem ser trocados sem mexer no domínio.
 6. **Tudo auditável.** Quem criou, alterou e quando, nos registos que importam.
+7. **Base dedicada.** Um projeto Supabase exclusivo para o Valuzy Core. O schema é multi-tenant dentro dessa base; não se cria uma base por cliente nem se partilham tabelas com outros projetos.
 
 ## O que fica de fora nesta fase
 
