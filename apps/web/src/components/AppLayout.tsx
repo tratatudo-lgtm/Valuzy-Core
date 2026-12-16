@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { apiRequest } from '../lib/api';
+import type { PermissionsData } from '../lib/permissions';
 
 const roleLabels: Record<string, string> = {
   owner: 'Proprietário',
@@ -11,17 +13,25 @@ const roleLabels: Record<string, string> = {
   finance: 'Financeiro'
 };
 
-const upcomingModules = [
-  { section: 'Comercial', items: ['Clientes', 'Leads', 'Orçamentos'] },
-  { section: 'Operação', items: ['Ordens de trabalho', 'Agenda', 'Inventário'] },
-  { section: 'Financeiro', items: ['Faturação', 'Contas correntes'] }
-];
 
 export function AppLayout() {
   const { user, logout } = useAuth();
   const pathname = useLocation().pathname;
-  const pageTitle = pathname === '/staff/developer' ? 'Painel do programador' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
+  const pageTitle = pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
   const [menuOpen, setMenuOpen] = useState(false);
+  const [access,setAccess]=useState<PermissionsData|null>(null);
+  useEffect(()=>{
+    let active=true;
+    setAccess(null);
+    if(user) apiRequest<PermissionsData>('/permissions/me')
+      .then(data=>{if(active)setAccess(data);})
+      .catch(()=>{if(active)setAccess(null);});
+    return ()=>{active=false;};
+  },[user?.id,pathname]);
+  const visible=access?.catalog.filter(m=>access.permissions.some(p=>p.module===m.id && p.view)) ?? [];
+  const upcomingModules=[...new Set(visible.map(m=>m.group))].map(section=>({
+    section,items:visible.filter(m=>m.group===section).map(m=>m.label)
+  }));
 
   if (!user) {
     return null;

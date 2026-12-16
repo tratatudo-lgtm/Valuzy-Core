@@ -10,6 +10,14 @@ import { UsersPage } from './pages/UsersPage';
 
 import { ChangePasswordPage, RecoverPasswordPage } from './pages/PasswordPages';
 
+import { PermissionsPage } from './pages/PermissionsPage';
+
+function PermissionsRoute() {
+  const {user}=useAuth();
+  return user && ['developer','admin'].includes(user.role)
+    ? <PermissionsPage/> : <Navigate to="/staff" replace/>;
+}
+
 function UsersRoute() {
   const { user } = useAuth();
   return user && ['developer', 'admin'].includes(user.role)
@@ -54,6 +62,7 @@ export function App() {
           <Route index element={<DashboardPage />} />
           <Route path="developer" element={<DeveloperRoute />} />
           <Route path="users" element={<UsersRoute />} />
+          <Route path="users/:id/permissions" element={<PermissionsRoute/>} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/staff" replace />} />

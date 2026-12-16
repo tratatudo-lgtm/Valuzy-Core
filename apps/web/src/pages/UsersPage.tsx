@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../lib/api';
 import { UserForm, type UserInput } from '../components/UserForm';
@@ -78,6 +79,7 @@ export function UsersPage() {
         <li key={user.id}>
           <div className="user-info"><strong>{user.name}</strong><span>{user.email}</span><span>{roleNames[user.role]}</span></div>
           <div className="user-actions">
+            {user.role!=='admin' && <Link className="button users-secondary permission-link" to={'/staff/users/'+user.id+'/permissions'}>Permissões</Link>}
             <span className={'user-status ' + user.status}>{user.status === 'active' ? 'Ativo' : 'Suspenso'}</span>
             {user.status==='active' && <button type="button" className="button users-secondary" disabled={busy} onClick={()=>void issue(user)}>Recuperar acesso</button>}
             <button type="button" className="button users-secondary" disabled={busy} onClick={() => void toggle(user)}>{user.status === 'active' ? 'Suspender' : 'Reativar'}</button>
