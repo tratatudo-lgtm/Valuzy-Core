@@ -7,7 +7,7 @@ const digest = (token: string) => createHash('sha256').update(token).digest('hex
 export async function registerSession(token: string, userId: string, hours: number): Promise<void> {
   await withTransaction(async (client) => {
     await client.query("insert into valuzy_core.app_sessions (user_id, token_hash, expires_at) values ($1,$2,now()+$3 * interval '1 hour')", [userId, digest(token), hours]);
-    await client.query("insert into valuzy_core.audit_log (actor_user_id,action,entity,entity_id) values ($1,'login','user',$1::text)", [userId]);
+    await client.query("insert into valuzy_core.audit_log (actor_user_id,action,entity,entity_id) values ($1::uuid,'login','user',($1::uuid)::text)", [userId]);
   });
 }
 
@@ -20,6 +20,6 @@ export async function resolveSession(token: string, userId: string): Promise<Ses
 export async function revokeSession(token: string): Promise<void> {
   await withTransaction(async (client) => {
     const {rows} = await client.query<{user_id:string}>("update valuzy_core.app_sessions set revoked_at=now() where token_hash=$1 and revoked_at is null returning user_id",[digest(token)]);
-    if(rows[0]) await client.query("insert into valuzy_core.audit_log (actor_user_id,action,entity,entity_id) values ($1,'logout','user',$1::text)",[rows[0].user_id]);
+    if(rows[0]) await client.query("insert into valuzy_core.audit_log (actor_user_id,action,entity,entity_id) values ($1::uuid,'logout','user',($1::uuid)::text)",[rows[0].user_id]);
   });
 }
