@@ -4,6 +4,13 @@ import { AppLayout } from './components/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 
+import { DeveloperPage } from './pages/DeveloperPage';
+
+function DeveloperRoute() {
+  const { user } = useAuth();
+  return user?.role === 'developer' ? <DeveloperPage /> : <Navigate to="/staff" replace />;
+}
+
 function ProtectedRoute() {
   const { user, loading } = useAuth();
 
@@ -32,6 +39,7 @@ export function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/staff" element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="developer" element={<DeveloperRoute />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/staff" replace />} />

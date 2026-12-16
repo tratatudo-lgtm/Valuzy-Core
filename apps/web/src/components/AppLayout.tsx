@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
 
 const roleLabels: Record<string, string> = {
   owner: 'Proprietário',
   admin: 'Administrador',
+  developer: 'Programador',
   commercial: 'Comercial',
   technician: 'Técnico',
   finance: 'Financeiro'
@@ -18,6 +19,7 @@ const upcomingModules = [
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const developerPage = useLocation().pathname === '/staff/developer';
   const [menuOpen, setMenuOpen] = useState(false);
 
   if (!user) {
@@ -42,6 +44,12 @@ export function AppLayout() {
             <span className="nav-dot" />
             Visão geral
           </NavLink>
+
+          {user.role === 'developer' && (
+            <NavLink onClick={() => setMenuOpen(false)} to="/staff/developer" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+              <span className="nav-dot" /> Painel do programador
+            </NavLink>
+          )}
 
           {upcomingModules.map((group) => (
             <div key={group.section}>
@@ -72,7 +80,7 @@ export function AppLayout() {
         <header className="topbar">
           <div>
             <p className="eyebrow">Portal de funcionários</p>
-            <h1>Visão geral</h1>
+            <h1>{developerPage ? 'Painel do programador' : 'Visão geral'}</h1>
           </div>
           <span className="phase-badge">Fase 0 · Fundação</span>
         </header>
