@@ -48,7 +48,7 @@ export function DeveloperPage() {
       <section className="card">
         <h3>Acessos e segurança</h3>
         <p className="muted">Perfil de programador exclusivo. Gere os acessos internos sem alterar a administração da empresa.</p>
-        <Link className="users-link" to="/staff/users">Gerir utilizadores</Link>
+        <div className="audit-links"><Link className="users-link" to="/staff/users">Gerir utilizadores</Link><Link className="users-link" to="/staff/audit">Consultar auditoria</Link></div>
       </section>
     </div>
   );
