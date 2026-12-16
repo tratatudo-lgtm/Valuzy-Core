@@ -53,7 +53,10 @@ npm install
 # API
 cp apps/api/.env.example apps/api/.env
 # preencher DATABASE_URL, JWT_SECRET e dados de seed
-psql "$DATABASE_URL" -f supabase/migrations/0001_init.sql
+## Em ambiente novo, executar as três migrações com credenciais administrativas.
+## No Supabase existente já foram aplicadas em conjunto; não repetir.
+## DATABASE_URL da API deve usar valuzy_app, nunca postgres.
+# Seed exige uma credencial administrativa temporária.
 npm run seed --workspace @valuzy/api
 
 npm run dev:api
@@ -95,5 +98,5 @@ O plano está em [`docs/`](docs/):
 3. Schema só por migrações versionadas, com testes.
 4. Nada de módulo simulado com aparência de real: ou funciona, ou está marcado como indisponível.
 5. Cada fase termina com testes e com a app a correr ponta a ponta.
-6. Base de dados dedicada: um projeto Supabase só para o Valuzy Core, sem partilhar tabelas, chaves ou dados com o Diamante, o Valuzy antigo ou qualquer outro projeto.
+6. Base isolada por schema `valuzy_core` no projeto Supabase partilhado com Diamante. A API usa uma role exclusiva sem privilégios sobre tabelas do Diamante. Credenciais e sessões independentes; recursos físicos partilhados.
 7. Single-tenant: o sistema serve apenas a Valuzy. Se um dia houver um segundo cliente, a generalização é uma migração planeada, não uma suposição.

@@ -16,7 +16,7 @@ export async function findLoginRecord(email: string): Promise<LoginRecord | null
             email,
             password_hash,
             role
-       from users
+       from valuzy_core.users
       where lower(email) = lower($1)
         and status = 'active'
       limit 1`,
@@ -32,7 +32,7 @@ export async function findSessionUser(userId: string): Promise<SessionUser | nul
             name,
             email,
             role
-       from users
+       from valuzy_core.users
       where id = $1
         and status = 'active'
       limit 1`,

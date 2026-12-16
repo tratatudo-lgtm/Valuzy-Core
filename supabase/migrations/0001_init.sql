@@ -1,7 +1,9 @@
+create schema if not exists valuzy_core;
+revoke all on schema valuzy_core from public, anon, authenticated, service_role;
 -- Fase 0: identidade, perfis e auditoria (single-tenant).
 -- Aplicar com: psql "$DATABASE_URL" -f supabase/migrations/0001_init.sql
 
-create table if not exists users (
+create table if not exists valuzy_core.users (
   id uuid primary key default gen_random_uuid(),
   email text not null,
   name text not null,
@@ -14,11 +16,11 @@ create table if not exists users (
   constraint users_status_valid check (status in ('active', 'disabled'))
 );
 
-create unique index if not exists users_email_lower_key on users (lower(email));
+create unique index if not exists users_email_lower_key on valuzy_core.users (lower(email));
 
-create table if not exists audit_log (
+create table if not exists valuzy_core.audit_log (
   id bigserial primary key,
-  actor_user_id uuid references users (id) on delete set null,
+  actor_user_id uuid references valuzy_core.users (id) on delete set null,
   action text not null,
   entity text not null,
   entity_id text,
@@ -26,11 +28,11 @@ create table if not exists audit_log (
   created_at timestamptz not null default now()
 );
 
-create index if not exists audit_log_created_idx on audit_log (created_at desc);
+create index if not exists audit_log_created_idx on valuzy_core.audit_log (created_at desc);
 
-create or replace function set_updated_at()
+create or replace function valuzy_core.set_updated_at()
 returns trigger
-language plpgsql
+language plpgsql set search_path = pg_catalog
 as $$
 begin
   new.updated_at = now();
@@ -38,7 +40,7 @@ begin
 end;
 $$;
 
-drop trigger if exists users_set_updated_at on users;
+drop trigger if exists users_set_updated_at on valuzy_core.users;
 create trigger users_set_updated_at
-before update on users
-for each row execute function set_updated_at();
+before update on valuzy_core.users
+for each row execute function valuzy_core.set_updated_at();

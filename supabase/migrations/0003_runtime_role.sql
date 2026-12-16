@@ -1,0 +1,12 @@
+begin;
+create role valuzy_app nologin noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls;
+grant usage on schema valuzy_core to valuzy_app;
+grant select on valuzy_core.users to valuzy_app;
+grant select,insert,update on valuzy_core.app_sessions to valuzy_app;
+grant insert on valuzy_core.audit_log to valuzy_app;
+grant usage on sequence valuzy_core.audit_log_id_seq to valuzy_app;
+create policy valuzy_app_users_select on valuzy_core.users for select to valuzy_app using (true);
+create policy valuzy_app_sessions_access on valuzy_core.app_sessions for all to valuzy_app using (true) with check (true);
+create policy valuzy_app_audit_insert on valuzy_core.audit_log for insert to valuzy_app with check (true);
+revoke all on function valuzy_core.set_updated_at() from public, anon, authenticated, service_role;
+commit;
