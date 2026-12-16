@@ -64,7 +64,25 @@ A API fica em `http://localhost:4000` e a web em `http://localhost:5173`, com pr
 
 ## Estado
 
-Fase 0 montada: estrutura, autenticação com sessão em cookie, schema inicial, migrações, seed e interface de entrada. Ainda sem módulos de negócio. O plano está em [`docs/`](docs/):
+Fase 0 em curso, ainda não completa.
+
+Implementado no código:
+
+- Estrutura do repositório, configuração por ambiente e script de seed.
+- Schema inicial `users` e `audit_log`, com migração versionada.
+- Login, logout e sessão em cookie, com perfis de utilizador.
+- Esqueleto da API, validação de entrada e tratamento de erros.
+- Ecrã de entrada e shell do backoffice.
+- Testes unitários de password e de sessão; typecheck e build passam.
+
+Pendente para fechar a Fase 0:
+
+- Permissões efetivas por perfil: `requireRole` existe, mas nenhuma rota o usa e não há testes de autorização.
+- Auditoria a escrever em `audit_log`: a tabela existe, mas ainda não há registos.
+- Frente pública: existe apenas o backoffice e o ecrã de entrada.
+- Validação ponta a ponta contra uma base real: aplicar migração, correr seed e confirmar login/logout.
+
+O plano está em [`docs/`](docs/):
 
 - [`docs/arquitetura.md`](docs/arquitetura.md) — módulos, fronteiras e decisões técnicas
 - [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md) — entidades e relações
