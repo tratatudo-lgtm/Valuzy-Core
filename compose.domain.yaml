@@ -1,0 +1,4 @@
+services:
+  api:
+    environment:
+      WEB_ORIGIN: https://valuzy.duckdns.org
