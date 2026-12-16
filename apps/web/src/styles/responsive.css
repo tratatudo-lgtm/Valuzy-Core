@@ -1,0 +1,109 @@
+
+
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand {
+    padding: 32px 24px;
+    gap: 24px;
+  }
+
+  .login-brand h1 {
+    max-width: none;
+    font-size: 30px;
+  }
+
+  .brand-copy,
+  .brand-flow,
+  .brand-foot {
+    display: none;
+  }
+
+  .login-panel {
+    padding: 36px 24px 56px;
+  }
+
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .sidebar-nav > div {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .sidebar-nav > div > .nav-label {
+    display: none;
+  }
+
+  .nav-label {
+    display: none;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+  }
+
+  .nav-item em {
+    display: none;
+  }
+
+  .sidebar-foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 12px;
+  }
+
+  .sidebar-user {
+    margin-left: auto;
+  }
+
+  .link-button {
+    margin-top: 0;
+  }
+
+  .topbar {
+    padding: 20px 22px 16px;
+  }
+
+  .content {
+    padding: 24px 22px 48px;
+  }
+
+  .hero-card {
+    flex-direction: column;
+  }
+
+  .hero-meta {
+    padding-left: 0;
+    padding-top: 18px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .grid-two {
+    grid-template-columns: 1fr;
+  }
+
+  .flow li:not(:last-child)::after {
+    display: none;
+  }
+}

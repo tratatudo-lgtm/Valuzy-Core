@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth';
 
@@ -17,6 +18,7 @@ const upcomingModules = [
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   if (!user) {
     return null;
@@ -24,7 +26,7 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className={`sidebar${menuOpen ? " menu-open" : ""}`}>
         <div className="sidebar-brand">
           <div className="brand-mark small">V</div>
           <div>
@@ -33,9 +35,10 @@ export function AppLayout() {
           </div>
         </div>
 
-        <nav className="sidebar-nav" aria-label="Navegação principal">
+        <button className="mobile-menu" type="button" aria-expanded={menuOpen} aria-controls="staff-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "Fechar menu" : "☰ Menu"}</button>
+        <nav id="staff-menu" className="sidebar-nav" aria-label="Navegação principal">
           <p className="nav-label">Geral</p>
-          <NavLink to="/staff" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <NavLink onClick={() => setMenuOpen(false)} to="/staff" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
             <span className="nav-dot" />
             Visão geral
           </NavLink>
