@@ -17,7 +17,7 @@ const roleLabels: Record<string, string> = {
 export function AppLayout() {
   const { user, logout } = useAuth();
   const pathname = useLocation().pathname;
-  const pageTitle = pathname==='/staff/sage' ? 'Arquivo Sage' : pathname === '/staff/clients' ? 'Clientes' : pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
+  const pageTitle = pathname==='/staff/suppliers'?'Fornecedores':pathname==='/staff/inventory'?'Inventário': pathname==='/staff/sage' ? 'Arquivo Sage' : pathname === '/staff/clients' ? 'Clientes' : pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
   const [menuOpen, setMenuOpen] = useState(false);
   const [access,setAccess]=useState<PermissionsData|null>(null);
   useEffect(()=>{
@@ -78,10 +78,14 @@ export function AppLayout() {
             <span className="nav-dot" /> Alterar palavra-passe
           </NavLink>
 
+          {['owner','admin','developer'].includes(user.role)&&
+            <NavLink to="/staff/suppliers" className="nav-item" onClick={()=>setMenuOpen(false)}>
+              <span className="nav-dot"/>Fornecedores
+            </NavLink>}
           {upcomingModules.map((group) => (
             <div key={group.section}>
               <p className="nav-label">{group.section}</p>
-              {group.items.map((item) => item==='Clientes' ? (
+              {group.items.map((item) => item==='Inventário' ? (<NavLink key={item} to="/staff/inventory" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Inventário</NavLink>) : item==='Clientes' ? (
                 <NavLink key={item} to="/staff/clients" onClick={()=>setMenuOpen(false)} className={({isActive})=>`nav-item${isActive?' active':''}`}><span className="nav-dot"/>Clientes</NavLink>
               ) : (
                 <span key={item} className="nav-item disabled" aria-disabled="true">

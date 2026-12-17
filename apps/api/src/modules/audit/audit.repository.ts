@@ -15,7 +15,7 @@ export async function listAudit(actorId:string,filters:Filters) {
           when viewer.role='developer' or actor.id=viewer.id or actor.role in ('commercial','technician','finance')
           then coalesce(actor.name,'Conta indisponível')
           else 'Responsável autorizado' end as actor,
-        coalesce(target.name,client.name) as target,
+        coalesce(target.name,client.name,sup.name,item.product) as target,
         case
           when a.action='user_status_changed' and a.metadata->>'status' in ('active','disabled')
             then a.metadata->>'status'
@@ -29,10 +29,12 @@ export async function listAudit(actorId:string,filters:Filters) {
       left join valuzy_core.users actor on actor.id=a.actor_user_id
       left join valuzy_core.users target on a.entity='user' and target.id::text=a.entity_id
       left join valuzy_core.clients client on a.entity='client' and client.id::text=a.entity_id
-      where a.entity in ('user','client') and a.action=any($2::text[])
+      left join valuzy_core.suppliers sup on a.entity='suppliers' and sup.id::text=a.entity_id
+      left join valuzy_core.inventory_items item on a.entity='inventory' and item.id::text=a.entity_id
+      where a.entity in ('user','client','suppliers','inventory') and a.action=any($2::text[])
         and ($3::text is null or a.action=$3)
         and ($4::bigint is null or a.id<$4)
-        and ($5::text is null or position(lower($5) in lower(coalesce(target.name,client.name,'')))>0)
+        and ($5::text is null or position(lower($5) in lower(coalesce(target.name,client.name,sup.name,item.product,'')))>0)
       order by a.id desc limit $6`,
       [actorId,AUDIT_ACTIONS,filters.action??null,filters.before??null,filters.name??null,PAGE_SIZE+1]);
     return pageResult(rows);
