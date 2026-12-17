@@ -17,7 +17,7 @@ const roleLabels: Record<string, string> = {
 export function AppLayout() {
   const { user, logout } = useAuth();
   const pathname = useLocation().pathname;
-  const pageTitle = pathname === '/staff/clients' ? 'Clientes' : pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
+  const pageTitle = pathname==='/staff/sage' ? 'Arquivo Sage' : pathname === '/staff/clients' ? 'Clientes' : pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
   const [menuOpen, setMenuOpen] = useState(false);
   const [access,setAccess]=useState<PermissionsData|null>(null);
   useEffect(()=>{

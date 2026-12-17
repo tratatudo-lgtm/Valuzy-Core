@@ -19,6 +19,8 @@ import { auditRouter } from './modules/audit/audit.routes';
 
 import { clientsRouter } from './modules/clients/clients.routes';
 
+import { sageRouter } from './modules/sage/sage.routes';
+
 export const app = express();
 
 if (config.trustProxy) {
@@ -55,6 +57,7 @@ app.use('/api/users', usersRouter);
 app.use('/api/permissions', permissionsRouter);
 app.use('/api/audit', auditRouter);
 app.use('/api/clients', clientsRouter);
+app.use('/api/sage', sageRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Rota não encontrada' } });

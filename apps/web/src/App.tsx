@@ -16,6 +16,12 @@ import { AuditPage } from './pages/AuditPage';
 
 import { ClientsPage } from './pages/ClientsPage';
 
+import { SagePage } from './pages/SagePage';
+
+function SageRoute(){
+  return useAuth().user?.role==='developer'?<SagePage/>:<Navigate to="/staff" replace/>;
+}
+
 function AuditRoute() {
   const {user}=useAuth();
   return user && ['developer','admin'].includes(user.role)
@@ -69,6 +75,7 @@ export function App() {
       <Route path="/" element={<Navigate to="/staff" replace />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/staff" element={<AppLayout />}>
+          <Route path="sage" element={<SageRoute/>}/>
           <Route index element={<DashboardPage />} />
           <Route path="developer" element={<DeveloperRoute />} />
           <Route path="users" element={<UsersRoute />} />
