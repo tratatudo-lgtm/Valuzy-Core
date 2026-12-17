@@ -18,6 +18,7 @@ import { ClientsPage } from './pages/ClientsPage';
 
 import { SagePage } from './pages/SagePage';
 
+import { CompanyPage } from './pages/CompanyPage';
 import { RecordsPage } from './pages/RecordsPage';
 
 function SageRoute(){
@@ -78,6 +79,7 @@ export function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/staff" element={<AppLayout />}>
           <Route path="sage" element={<SageRoute/>}/>
+          <Route path="company" element={<CompanyPage/>}/>
           <Route path="suppliers" element={<RecordsPage key="suppliers" section="suppliers"/>}/>
           <Route path="inventory" element={<RecordsPage key="inventory" section="inventory"/>}/>
           <Route index element={<DashboardPage />} />

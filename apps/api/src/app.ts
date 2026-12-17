@@ -23,6 +23,7 @@ import { sageRouter } from './modules/sage/sage.routes';
 
 import { recordsRouter } from './modules/records/routes';
 
+import { companyRouter } from './modules/company/routes';
 export const app = express();
 
 if (config.trustProxy) {
@@ -60,6 +61,7 @@ app.use('/api/permissions', permissionsRouter);
 app.use('/api/audit', auditRouter);
 app.use('/api/clients', clientsRouter);
 app.use('/api/sage', sageRouter);
+app.use('/api/company',companyRouter);
 app.use('/api/records', recordsRouter);
 
 app.use((_req, res) => {
