@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {apiRequest} from '../lib/api';
-import {money,post,type Detail,type Price,type Line} from '../lib/quotes';
+import {date,money,post,type Detail,type Price,type Line} from '../lib/quotes';
 
 type Item={id:string;reference:string;unit:string;product:string};
 type Props={data:Detail;id:string;inventory:boolean;saved:()=>void;cancel:()=>void};
@@ -36,6 +36,9 @@ export function QuoteForm({data,id,inventory,saved,cancel}:Props){
  return <form className="client-form" onSubmit={e=>{e.preventDefault();void run('preview');}}>
   <h3>{request.client} · Versão {(last?.revision??0)+1}</h3>
   <p>{request.site}</p>
+  {data.visits.length>0&&<details><summary>Resultados das visitas · uso interno</summary>
+   {data.visits.map((v,i)=><p key={i}>{date(v.starts_at)} · {v.result}</p>)}
+  </details>
   <p className="muted small">A margem é calculada sobre o preço de venda antes do desconto. Confira o desconto do cliente em cada linha e indique o IVA aplicável.</p>
   <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
   <datalist id="rates">{request.company?.rates?.map(r=><option key={r} value={r.replace('.',',')}/>)}</datalist>

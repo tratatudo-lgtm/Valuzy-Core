@@ -2,6 +2,9 @@ import { useEffect,useState,type FormEvent } from 'react';
 import { apiRequest } from '../lib/api';
 import { auditLabels,auditDetail,auditDate,type AuditPageData,type AuditEvent } from '../lib/audit';
 
+const entityLabels:Record<string,string>={
+ quote:'Orçamento',visit:'Visita',request:'Pedido',inventory:'Artigo',suppliers:'Fornecedor',client:'Cliente',user:'Utilizador'
+};
 type Filters={action:string;name:string};
 
 export function AuditPage(){
@@ -62,7 +65,7 @@ export function AuditPage(){
       <ul className="audit-list">{events.map(event=><li key={event.id}>
         <div className="audit-event-head"><strong>{auditLabels[event.action]}</strong><time dateTime={event.createdAt}>{auditDate(event.createdAt)}</time></div>
         <span>Por: {event.actor}</span>
-        {event.target && event.target!==event.actor&&<span>{event.entity==='quote'?'Orçamento':event.entity==='visit'?'Visita'?'Visita':event.entity==='request'?'Pedido':event.entity==='inventory'?'Artigo':event.entity==='suppliers'?'Fornecedor':event.entity==='client'?'Cliente':'Utilizador'}: {event.target}</span>}
+        {event.target && event.target!==event.actor&&<span>{entityLabels[event.entity]??'Registo'}: {event.target}</span>}
         {auditDetail(event.detail)&&<span>Alteração: {auditDetail(event.detail)}</span>}
       </li>)}</ul>
       {busy&&<p className="muted" role="status">A carregar…</p>}

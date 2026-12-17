@@ -6,7 +6,7 @@ type Company={name:string;nif:string;phone:string;email:string;rates:string[]};
 export type Document=Price&{company:Company|null;reference:string;client:string;site:string};
 export type Version={revision:number;request_version:number;created_at:string;document:Document;
  decision:'accepted'|'declined'|null;evidence:string|null;decided_at:string|null};
-export type Detail={request:{version:number;stage:string;client:string|null;site:string;
+export type Detail={visits:{starts_at:string;result:string}[];request:{version:number;stage:string;client:string|null;site:string;
  company:Company|null;discount_pct:string|null};versions:Version[]};
 export type Summary={request_id:string;revision:number;reference:string;total:number;client:string;decision:Version['decision']};
 export const state=(v:Version['decision'])=>v==='accepted'?'Aceite':v==='declined'?'Recusado':'Sem decisão';

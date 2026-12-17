@@ -24,7 +24,9 @@ export function load(actor:string,id:string){
   const request=await context(c,id);
   const {rows}=await c.query(`select revision,document,created_at,decision,evidence,decided_at,request_version
    from valuzy_core.quote_versions where request_id=$1 order by revision desc`,[id]);
-  return {request,versions:rows};
+  const visits=await c.query(`select result,starts_at from valuzy_core.visits
+    where request_id=$1 and status='done' order by starts_at desc limit 10`,[id]);
+  return {request,versions:rows,visits:visits.rows};
  });
 }
 export function list(actor:string,page:number){
