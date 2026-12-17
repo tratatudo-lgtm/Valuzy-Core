@@ -4,7 +4,7 @@ export type RequestFields={
  stage:keyof typeof stages;next_step:string;visit_date:string|null;
 };
 export type RequestRow=RequestFields&{
- id:string;version:number;client_id:string;client_name:string|null;
+ booked?:string|null;id:string;version:number;client_id:string;client_name:string|null;
  responsible:string;author_name:string;recorded_at:string;
 };
 export const reference=(row:RequestRow)=>row.id.slice(0,8).toUpperCase();

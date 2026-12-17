@@ -1,3 +1,5 @@
+import {Link,useNavigate} from 'react-router-dom';
+import {VisitForm} from '../components/VisitForm';
 import {useEffect,useState} from 'react';
 import {apiRequest} from '../lib/api';
 import type {PermissionsData} from '../lib/permissions';
@@ -8,7 +10,8 @@ function Info({r}:{r:RequestRow}){
  return <div style={{overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>
   <p>{r.description}</p><p>{r.site} · {r.contact}</p>
   <p><strong>{stages[r.stage]}</strong> · {r.responsible}</p>
-  {r.visit_date&&<p>Visita proposta para {r.visit_date.split('-').reverse().join('/')}</p>}
+  {r.booked&&<p><Link to={'/staff/calendar?from='+r.booked.slice(0,10)}>Visita marcada · {r.booked.slice(0,10).split('-').reverse().join('/')} às {r.booked.slice(11)}</Link></p>}
+  {!r.booked&&r.visit_date&&<p>Visita proposta para {r.visit_date.split('-').reverse().join('/')}</p>}
   <p>{r.stage==='cancelled'?'Motivo':'Próximo passo'} · {r.next_step}</p>
   {r.notes&&<p>Observações · {r.notes}</p>}
   <small>Versão {r.version} · {r.author_name} · {timestamp(r)}</small>
@@ -16,6 +19,8 @@ function Info({r}:{r:RequestRow}){
 }
 type Result={rows:RequestRow[];more:boolean};
 export function RequestsPage(){
+ const navigate=useNavigate();
+ const [booking,book]=useState('');
  const [filter,search]=useState({page:1,q:''});
  const [q,type]=useState('');
  const [access,rights]=useState<PermissionsData|null>(null);
@@ -32,6 +37,7 @@ export function RequestsPage(){
    .catch(()=>{if(active)fail('Não foi possível consultar os pedidos. Verifique as permissões.');});
   return ()=>{active=false;};
  },[filter]);
+ const calendar=access?.permissions.find(p=>p.module==='calendar');
  const perm=access?.permissions.find(p=>p.module==='requests');
  const clients=access?.permissions.some(p=>p.module==='clients'&&p.view);
  async function save(client_id:string,fields:RequestFields){
@@ -68,9 +74,11 @@ export function RequestsPage(){
    <summary style={{cursor:'pointer'}}>{reference(r)} · {r.client_name??'Cliente associado'} · {stages[r.stage]}</summary>
    <Info r={r}/>
    <div className="client-actions">
-    {perm?.edit&&<button className="button users-secondary" disabled={busy} onClick={()=>{open(r);notify('');fail('');window.scrollTo(0,0);}}>Editar</button>}
+    {r.stage==='visit'&&!r.booked&&calendar?.create&&<button className="button primary" disabled={busy} onClick={()=>book(r.id)}>Marcar visita</button>}
+    {!r.booked&&perm?.edit&&<button className="button users-secondary" disabled={busy} onClick={()=>{open(r);notify('');fail('');window.scrollTo(0,0);}}>Editar</button>}
     <button className="button users-secondary" disabled={busy} onClick={()=>void versions(r.id)}>Histórico</button>
    </div>
+   {booking===r.id&&<VisitForm target={r} mode="schedule" close={()=>book('')} saved={date=>navigate('/staff/calendar?from='+date)}/>}
    {history[0]?.id===r.id&&<ol>{history.map(h=><li key={h.version}><Info r={h}/></li>)}</ol>}
   </details>)}
   <div className="client-actions">

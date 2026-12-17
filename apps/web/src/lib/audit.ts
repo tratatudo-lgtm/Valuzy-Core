@@ -5,7 +5,8 @@ export const auditLabels={
   password_recovered:'Palavra-passe recuperada',permissions_changed:'Permissões alteradas',client_created:'Cliente criado',client_updated:'Ficha de cliente alterada',client_archived:'Cliente arquivado',client_reactivated:'Cliente reativado',
   suppliers_created:'Fornecedor criado',suppliers_updated:'Fornecedor atualizado',
   inventory_created:'Artigo criado',inventory_updated:'Contagem registada'
-,request_created:'Pedido criado',request_updated:'Pedido atualizado',company_updated:'Configurações da empresa atualizadas'
+,visit_created:'Visita marcada',visit_moved:'Visita remarcada',visit_done:'Visita concluída',visit_cancelled:'Visita cancelada'
+ ,request_created:'Pedido criado',request_updated:'Pedido atualizado',company_updated:'Configurações da empresa atualizadas'
 } as const;
 export type AuditAction=keyof typeof auditLabels;
 export type AuditEvent={id:string;action:AuditAction;entity:string;createdAt:string;actor:string;target:string|null;detail:string|null};

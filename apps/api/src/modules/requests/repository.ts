@@ -17,7 +17,8 @@ const joins=`join valuzy_core.users u on u.id=r.assignee
  join valuzy_core.users a on a.id=r.author left join valuzy_core.clients c on c.id=r.client_id`;
 export function search(actor:string,q:string,page:number){
  return scoped(actor,async c=>{
-  const {rows}=await c.query(`select ${columns} from
+  const {rows}=await c.query(`select ${columns},(select to_char(v.starts_at at time zone 'Europe/Lisbon','YYYY-MM-DD HH24:MI')
+    from valuzy_core.visits v where v.request_id=r.id and v.status='scheduled') as booked from
    (select distinct on(id) * from valuzy_core.request_versions order by id,version desc) r
    ${joins} where position(lower($1) in lower(concat_ws(' ',r.id::text,c.name,r.contact,r.site,r.description,u.name)))>0
    order by r.recorded_at desc,r.id limit 21 offset $2`,[q,(page-1)*20]);
