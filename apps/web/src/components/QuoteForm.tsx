@@ -38,7 +38,7 @@ export function QuoteForm({data,id,inventory,saved,cancel}:Props){
   <p>{request.site}</p>
   {data.visits.length>0&&<details><summary>Resultados das visitas · uso interno</summary>
    {data.visits.map((v,i)=><p key={i}>{date(v.starts_at)} · {v.result}</p>)}
-  </details>
+  </details>}
   <p className="muted small">A margem é calculada sobre o preço de venda antes do desconto. Confira o desconto do cliente em cada linha e indique o IVA aplicável.</p>
   <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
   <datalist id="rates">{request.company?.rates?.map(r=><option key={r} value={r.replace('.',',')}/>)}</datalist>
