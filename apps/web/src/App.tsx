@@ -1,3 +1,4 @@
+import { QuotesPage } from './pages/QuotesPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
@@ -81,6 +82,8 @@ export function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/staff" element={<AppLayout />}>
           <Route path="sage" element={<SageRoute/>}/>
+          <Route path="quotes" element={<QuotesPage/>}/>
+          <Route path="quotes/:id" element={<QuotesPage/>}/>
           <Route path="calendar" element={<CalendarPage/>}/>
           <Route path="requests" element={<RequestsPage/>}/>
           <Route path="company" element={<CompanyPage/>}/>

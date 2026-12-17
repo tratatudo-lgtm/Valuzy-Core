@@ -1,0 +1,15 @@
+export type Line={kind:'material'|'labour';item:string|null;label:string;unit:string;qty:string;
+ cost:string;margin:string;discount:string;vat:string};
+export type Price={lines:(Line&{unitPrice:number;net:number;tax:number;total:number;reference?:string})[];
+ base:number;tax:number;total:number;costs:number;terms:string};
+type Company={name:string;nif:string;phone:string;email:string;rates:string[]};
+export type Document=Price&{company:Company|null;reference:string;client:string;site:string};
+export type Version={revision:number;request_version:number;created_at:string;document:Document;
+ decision:'accepted'|'declined'|null;evidence:string|null;decided_at:string|null};
+export type Detail={request:{version:number;stage:string;client:string|null;site:string;
+ company:Company|null;discount_pct:string|null};versions:Version[]};
+export type Summary={request_id:string;revision:number;reference:string;total:number;client:string;decision:Version['decision']};
+export const state=(v:Version['decision'])=>v==='accepted'?'Aceite':v==='declined'?'Recusado':'Sem decisão';
+export const money=(n:number)=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n/100);
+export const date=(s:string)=>new Date(s).toLocaleDateString('pt-PT',{timeZone:'Europe/Lisbon'});
+export const post=(body:unknown)=>({method:'POST',body:JSON.stringify(body)});

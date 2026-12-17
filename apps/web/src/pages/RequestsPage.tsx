@@ -73,6 +73,8 @@ export function RequestsPage(){
   {result.rows.map(r=><details className="client-card" key={r.id}>
    <summary style={{cursor:'pointer'}}>{reference(r)} · {r.client_name??'Cliente associado'} · {stages[r.stage]}</summary>
    <Info r={r}/>
+   {r.stage==='quote'&&access?.permissions.some(p=>p.module==='quotes'&&p.view)&&
+    <Link className="button primary" to={'/staff/quotes/'+r.id}>Abrir orçamento</Link>}
    <div className="client-actions">
     {r.stage==='visit'&&!r.booked&&calendar?.create&&<button className="button primary" disabled={busy} onClick={()=>book(r.id)}>Marcar visita</button>}
     {!r.booked&&perm?.edit&&<button className="button users-secondary" disabled={busy} onClick={()=>{open(r);notify('');fail('');window.scrollTo(0,0);}}>Editar</button>}
