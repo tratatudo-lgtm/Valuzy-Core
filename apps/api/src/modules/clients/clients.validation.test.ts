@@ -9,3 +9,18 @@ describe('fichas de clientes',()=>{
  it('exige versão para prevenir perda de alterações',()=>expect(clientUpdate.safeParse({data:base}).success).toBe(false));
  it('rejeita páginas inválidas',()=>expect(clientFilters.safeParse({page:'0'}).success).toBe(false));
 });
+
+describe('condições comerciais',()=>{
+ it('mantém zeros, localidades e observações',()=>{
+   const extra={clientNumber:'0003',city:'Gandra',postalCity:'Valença',zone:'Minho',paymentTerms:'30 Dias',notes:'Linha 1\nLinha 2'};
+   expect(clientInput.parse({...base,...extra})).toMatchObject(extra);
+ });
+ it('aceita vírgula decimal e zero',()=>{
+   expect(clientInput.parse({...base,discount:'12,50'}).discount).toBe('12.50');
+   expect(clientInput.parse({...base,discount:'0'}).discount).toBe('0');
+ });
+ it('rejeita descontos inválidos',()=>{
+   for(const discount of ['-2','101','0.001','100,01'])expect(clientInput.safeParse({...base,discount}).success).toBe(false);
+ });
+ it('limita as observações',()=>expect(clientInput.safeParse({...base,notes:'a'.repeat(4001)}).success).toBe(false));
+});

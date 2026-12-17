@@ -51,7 +51,7 @@ export function ClientsPage(){
     <section className="card">
       <div className="card-head users-head"><h3>Carteira de clientes</h3>{access?.create&&<button className="button primary" disabled={busy||loading} onClick={()=>{setForm('new');setError('');setNotice('');}}>Novo cliente</button>}</div>
       <form className="client-filters" onSubmit={search}>
-        <label className="field">Pesquisar<input maxLength={120} value={q} onChange={e=>setQ(e.target.value)} placeholder="Nome, NIF, email ou telefone"/></label>
+        <label className="field">Pesquisar<input maxLength={120} value={q} onChange={e=>setQ(e.target.value)} placeholder="Número, nome, NIF, zona ou contacto"/></label>
         <label className="field">Estado<select value={status} onChange={e=>setStatus(e.target.value)}><option value="active">Ativos</option><option value="archived">Arquivados</option><option value="all">Todos</option></select></label>
         <button className="button users-secondary" disabled={busy||loading} type="submit">Pesquisar</button>
       </form>

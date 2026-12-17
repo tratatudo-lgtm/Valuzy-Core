@@ -9,3 +9,11 @@
 .client-card-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 .client-info { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 12px; font-size:14px; margin:10px 0 0; }
 .client-info dt { color:var(--muted); }.client-info dd { margin:0; }
+
+.client-fields .field { min-width:0; }
+.client-fields textarea { width:100%; resize:vertical; font:inherit; font-weight:400; padding:12px; border:1px solid #d0d5dd; border-radius:10px; }
+.client-notes { margin-top:12px; }
+.client-notes summary { cursor:pointer; font-weight:600; }
+.client-notes p { white-space:pre-wrap; margin-top:8px; }
+.client-info { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
+@media(max-width:520px){.client-info { grid-template-columns:1fr; }.client-info dd { margin-bottom:6px; }}
