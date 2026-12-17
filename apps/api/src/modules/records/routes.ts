@@ -1,3 +1,4 @@
+import { withTransaction } from '../../db';
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth,requireRole } from '../../middleware/auth';
@@ -43,5 +44,16 @@ recordsRouter.get('/inventory/:id/history',requirePermission('inventory','view')
     const id=z.string().uuid().safeParse(req.params.id);
     if(!id.success)throw invalid();
     res.json(await history(req.auth!.userId,id.data));
+  }catch(e){next(safe(e));}
+});
+
+recordsRouter.get('/inventory/units',requirePermission('inventory','view'),async(req,res,next)=>{
+  try{
+    const units=await withTransaction(async c=>{
+      await c.query("select set_config('valuzy_core.business_actor',$1,true)",[req.auth!.userId]);
+      const {rows}=await c.query('select valuzy_core.inventory_units() as units');
+      return z.array(z.string().max(20)).max(80).parse(rows[0].units??[]);
+    });
+    res.json({units});
   }catch(e){next(safe(e));}
 });
