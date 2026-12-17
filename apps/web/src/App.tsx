@@ -1,3 +1,4 @@
+import { RequestsPage } from './pages/RequestsPage';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
 import { AppLayout } from './components/AppLayout';
@@ -79,6 +80,7 @@ export function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/staff" element={<AppLayout />}>
           <Route path="sage" element={<SageRoute/>}/>
+          <Route path="requests" element={<RequestsPage/>}/>
           <Route path="company" element={<CompanyPage/>}/>
           <Route path="suppliers" element={<RecordsPage key="suppliers" section="suppliers"/>}/>
           <Route path="inventory" element={<RecordsPage key="inventory" section="inventory"/>}/>

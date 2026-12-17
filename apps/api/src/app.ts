@@ -23,6 +23,7 @@ import { sageRouter } from './modules/sage/sage.routes';
 
 import { recordsRouter } from './modules/records/routes';
 
+import { requestsRouter } from './modules/requests/routes';
 import { companyRouter } from './modules/company/routes';
 export const app = express();
 
@@ -61,6 +62,7 @@ app.use('/api/permissions', permissionsRouter);
 app.use('/api/audit', auditRouter);
 app.use('/api/clients', clientsRouter);
 app.use('/api/sage', sageRouter);
+app.use('/api/requests',requestsRouter);
 app.use('/api/company',companyRouter);
 app.use('/api/records', recordsRouter);
 
