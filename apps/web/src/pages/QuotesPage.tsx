@@ -61,7 +61,7 @@ export function QuotesPage(){
    </>}
    {id&&data&&!edit&&<>
     <h3>Pedido {id.slice(0,8).toUpperCase()} · {data.request.client}</h3>
-    {!data.request.company?.name&&<p>Confirme a identificação da empresa nas configurações antes de entregar o orçamento.</p>}
+    {!data.request.company_ready&&<p>Preencha nome, NIF e pelo menos um contacto válido na ficha da empresa antes de entregar o orçamento.</p>}
     {!v&&<p>Ainda sem versões guardadas.</p>}
     {!current&&<p>O pedido já não está em preparação de orçamento.</p>}
     {current&&!accepted&&(v?perm?.edit:perm?.create)&&
@@ -80,17 +80,23 @@ export function QuotesPage(){
    <p>Informação interna · Custo {money(v.document.costs)} · Margem após descontos {money(v.document.base-v.document.costs)}
     {v.document.effectiveMargin!==undefined&&<> ({marginPercent(v.document.effectiveMargin)})</>}</p>
    {v.document.internalNotes&&<p style={{whiteSpace:'pre-wrap'}}>Observações internas: {v.document.internalNotes}</p>}
-   <p>Estado: {state(v.status)}{v.sent_at&&<> · Envio registado a {date(v.sent_at)}</>}</p>
+   <p>Estado: {state(v.status)}{v.sent_date&&<> · Enviado a {dateOnly(v.sent_date)}</>}
+    {v.sent_at&&<> · Registo de envio a {date(v.sent_at)}</>}</p>
    {v.decision&&<div>
     <p>Resposta: {v.response_date?dateOnly(v.response_date):'Data de resposta não registada'}
      {v.response_channel&&<> · {channels[v.response_channel as keyof typeof channels]}</>}</p>
     <p>Registo: {v.decided_at&&date(v.decided_at)}{v.decided_by_name&&<> · {v.decided_by_name}</>} · {v.evidence}</p>
    </div>}
    {!index&&v.status==='draft'&&current&&!changed&&perm?.edit&&(
-    v.document.validUntil&&v.document.company?.name?<button className="button users-secondary" disabled={busy} onClick={()=>{
+    v.document.validUntil&&v.company_ready?<form key={'send-'+v.revision} className="client-form quote-form" onSubmit={async e=>{
+     e.preventDefault();const fd=new FormData(e.currentTarget);
      if(window.confirm('Confirma que já enviou esta versão ao cliente? A aplicação não envia o orçamento.'))
-      void record('send',{revision:v.revision});
-    }}>Registar envio já efetuado</button>:<p>Crie uma versão com a identificação da empresa e validade antes de registar o envio.</p>)}
+      await record('send',{revision:v.revision,sentDate:fd.get('sentDate')});
+    }}>
+     <label className="field">Data em que enviou o orçamento<input name="sentDate" type="date" required
+      min={v.created_date} max={data?.request.today}/></label>
+     <button className="button users-secondary" disabled={busy}>Registar envio já efetuado</button>
+    </form>:<p>Crie uma versão com nome, NIF, contacto válido e validade antes de registar o envio.</p>)}
    {!index&&v.status==='sent'&&current&&!changed&&perm?.approve&&<form key={v.revision} className="client-form quote-form" onSubmit={async e=>{
     e.preventDefault();const fd=new FormData(e.currentTarget);
     if(!window.confirm('Registar a decisão comunicada pelo cliente para a versão '+v.revision+'? A decisão não poderá ser alterada.'))return;
@@ -100,7 +106,7 @@ export function QuotesPage(){
     <label className="field">Resposta recebida do cliente<select name="decision" required defaultValue="">
      <option value="">Escolher resposta</option><option value="accepted">Aceitou</option><option value="declined">Recusou</option>
     </select></label>
-    <label className="field">Data em que o cliente respondeu<input name="responseDate" type="date" required max={data?.request.today}/></label>
+    <label className="field">Data em que o cliente respondeu<input name="responseDate" type="date" required min={v.response_earliest??v.created_date} max={data?.request.today}/></label>
     <label className="field">Canal<select name="channel" required defaultValue="">
      <option value="">Escolher canal</option>
      {Object.entries(channels).map(([k,label])=><option key={k} value={k}>{label}</option>)}

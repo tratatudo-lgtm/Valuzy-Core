@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import {quoteStatus} from './lifecycle';
-import {decision} from './model';
+import {decision,send} from './model';
 
 const today='2026-12-18';
 const draft={decision:null,sent_at:null};
@@ -20,4 +20,10 @@ it('exige data, canal e prova, sem aceitar um autor fornecido pelo cliente',()=>
  expect(decision.safeParse(input).success).toBe(true);
  for(const update of [{evidence:''},{channel:'fax'},{responseDate:''},{decided_by:'injected'}])
   expect(decision.safeParse({...input,...update}).success).toBe(false);
+});
+
+it('exige a data efetiva de envio em ISO e não aceita um dia que não exista',()=>{
+ expect(send.safeParse({revision:2,sentDate:today}).success).toBe(true);
+ for(const body of [{revision:2},{revision:2,sentDate:'2026-02-29'},{revision:2,sentDate:'18/12/2026'}])
+  expect(send.safeParse(body).success).toBe(false);
 });

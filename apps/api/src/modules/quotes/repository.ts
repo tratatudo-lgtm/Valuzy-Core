@@ -15,7 +15,8 @@ function scope<T>(actor:string,fn:(c:PoolClient)=>Promise<T>){
 async function context(c:PoolClient,id:string){
  const {rows}=await c.query(`select to_char(statement_timestamp() at time zone 'Europe/Lisbon','YYYY-MM-DD') as today,
   r.version,r.stage,r.site,c.name as client,c.discount_pct,
-  valuzy_core.quote_defaults() as company from valuzy_core.request_versions r
+  company.profile as company,valuzy_core.quote_company_ready(company.profile) as company_ready from valuzy_core.request_versions r
+  cross join lateral (select valuzy_core.quote_defaults() as profile) company
   left join valuzy_core.clients c on c.id=r.client_id
   where r.id=$1 order by r.version desc limit 1`,[id]);
  if(!rows.length)throw conflict();
@@ -25,7 +26,11 @@ export function load(actor:string,id:string){
  return scope(actor,async c=>{
   const request=await context(c,id);
   const {rows}=await c.query(`select q.revision,q.document,q.created_at,q.decision,q.evidence,q.decided_at,q.request_version,
-   q.sent_at,to_char(q.response_date,'YYYY-MM-DD') as response_date,q.response_channel,u.name as decided_by_name
+   q.sent_at,to_char(q.sent_date,'YYYY-MM-DD') as sent_date,
+   to_char(coalesce(q.sent_date,(q.sent_at at time zone 'Europe/Lisbon')::date),'YYYY-MM-DD') as response_earliest,
+   to_char(q.response_date,'YYYY-MM-DD') as response_date,q.response_channel,u.name as decided_by_name,
+   to_char(q.created_at at time zone 'Europe/Lisbon','YYYY-MM-DD') as created_date,
+   valuzy_core.quote_company_ready(q.document->'company') as company_ready
    from valuzy_core.quote_versions q left join valuzy_core.users u on u.id=q.decided_by
    where q.request_id=$1 order by q.revision desc`,[id]);
   const visits=await c.query(`select result,starts_at from valuzy_core.visits
@@ -61,8 +66,8 @@ export function write(actor:string,id:string,v:Save|Decision|Send){
    action='quote_'+v.decision;
   }else if(!('lines' in v)){
    if(!prev||prev.decision||prev.request_version!==r.version)throw conflict();
-   const result=await c.query(`update valuzy_core.quote_versions set sent_at=statement_timestamp(),sent_by=$3
-    where request_id=$1 and revision=$2 and sent_at is null and decision is null`,[id,v.revision,actor]);
+   const result=await c.query(`update valuzy_core.quote_versions set sent_at=statement_timestamp(),sent_by=$3,sent_date=$4
+    where request_id=$1 and revision=$2 and sent_at is null and decision is null`,[id,v.revision,actor,v.sentDate]);
    if(!result.rowCount)throw conflict();
    action='quote_sent';
   }else{

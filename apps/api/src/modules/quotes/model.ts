@@ -22,7 +22,7 @@ export const proposal=z.object({
 }).strict();
 export const saveInput=proposal.extend({revision:z.number().int().min(0),request_version:z.number().int().positive()});
 const revision=z.number().int().positive().max(2147483647);
-export const send=z.object({revision}).strict();
+export const send=z.object({revision,sentDate:calendarDate}).strict();
 export const decision=z.object({revision,decision:z.enum(['accepted','declined']),
  responseDate:calendarDate,channel:z.enum(['email','phone','whatsapp','in_person','other']),
  evidence:line(1000).min(5)}).strict();
