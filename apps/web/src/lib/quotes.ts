@@ -1,7 +1,8 @@
-export type Line={kind:'material'|'labour';item:string|null;label:string;unit:string;qty:string;
- cost:string;margin:string;discount:string;vat:string};
+export type Line={kind:'material'|'labour'|'service'|'travel';item:string|null;label:string;unit:string;qty:string;
+ cost:string;margin:string;pricingMode?:'margin'|'markup';discount:string;vat:string};
 export type Price={lines:(Line&{unitPrice:number;net:number;tax:number;total:number;reference?:string})[];
- base:number;tax:number;total:number;costs:number;terms:string};
+ base:number;tax:number;total:number;costs:number;terms:string;
+ validUntil?:string|null;customerNotes?:string;internalNotes?:string;effectiveMargin?:string|null};
 type Company={name:string;nif:string;phone:string;email:string;rates:string[]};
 export type Document=Price&{company:Company|null;reference:string;client:string;site:string};
 export type Version={revision:number;request_version:number;created_at:string;document:Document;
@@ -13,3 +14,5 @@ export const state=(v:Version['decision'])=>v==='accepted'?'Aceite':v==='decline
 export const money=(n:number)=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n/100);
 export const date=(s:string)=>new Date(s).toLocaleDateString('pt-PT',{timeZone:'Europe/Lisbon'});
 export const post=(body:unknown)=>({method:'POST',body:JSON.stringify(body)});
+export const marginPercent=(v?:string|null)=>v==null?'Não aplicável':v.replace('.',',')+'%';
+export const dateOnly=(s:string)=>s.split('-').reverse().join('/');
