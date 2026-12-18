@@ -7,7 +7,7 @@ export const calendarDate=z.string().regex(/^[1-9]\d{3}-\d{2}-\d{2}$/).refine(v=
  const date=new Date(v+'T00:00:00Z');
  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===v;
 });
-export const uuid=z.string().uuid();
+export const uuid=z.string().uuid().transform(v=>v.toLowerCase());
 const item=z.object({
  kind:z.enum(['material','labour','service','travel']),item:uuid.nullable(),label:line(650),unit:line(20),
  qty:z.string().trim().regex(/^\d{1,5}([.,]\d{1,3})?$/).refine(v=>Number(v.replace(',','.'))>0),
@@ -21,8 +21,12 @@ export const proposal=z.object({
  validUntil:calendarDate.nullable().default(null)
 }).strict();
 export const saveInput=proposal.extend({revision:z.number().int().min(0),request_version:z.number().int().positive()});
-export const decision=z.object({revision:z.number().int().positive(),decision:z.enum(['accepted','declined']),
+const revision=z.number().int().positive().max(2147483647);
+export const send=z.object({revision}).strict();
+export const decision=z.object({revision,decision:z.enum(['accepted','declined']),
+ responseDate:calendarDate,channel:z.enum(['email','phone','whatsapp','in_person','other']),
  evidence:line(1000).min(5)}).strict();
 export type Proposal=z.infer<typeof proposal>;
 export type Save=z.infer<typeof saveInput>;
 export type Decision=z.infer<typeof decision>;
+export type Send=z.infer<typeof send>;

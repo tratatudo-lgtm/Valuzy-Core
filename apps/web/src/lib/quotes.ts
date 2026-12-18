@@ -5,12 +5,16 @@ export type Price={lines:(Line&{unitPrice:number;net:number;tax:number;total:num
  validUntil?:string|null;customerNotes?:string;internalNotes?:string;effectiveMargin?:string|null};
 type Company={name:string;nif:string;phone:string;email:string;rates:string[]};
 export type Document=Price&{company:Company|null;reference:string;client:string;site:string};
+export type QuoteStatus='accepted'|'declined'|'draft'|'sent'|'expired'|'superseded';
 export type Version={revision:number;request_version:number;created_at:string;document:Document;
- decision:'accepted'|'declined'|null;evidence:string|null;decided_at:string|null};
-export type Detail={visits:{starts_at:string;result:string}[];request:{version:number;stage:string;client:string|null;site:string;
+ decision:'accepted'|'declined'|null;evidence:string|null;decided_at:string|null;status:QuoteStatus;
+ sent_at:string|null;decided_by_name:string|null;response_date:string|null;response_channel:string|null};
+export type Detail={visits:{starts_at:string;result:string}[];request:{today:string;version:number;stage:string;client:string|null;site:string;
  company:Company|null;discount_pct:string|null};versions:Version[]};
-export type Summary={request_id:string;revision:number;reference:string;total:number;client:string;decision:Version['decision']};
-export const state=(v:Version['decision'])=>v==='accepted'?'Aceite':v==='declined'?'Recusado':'Sem decisão';
+export type Summary={request_id:string;revision:number;reference:string;total:number;client:string;status:QuoteStatus};
+export const state=(v:QuoteStatus)=>({accepted:'Aprovado',declined:'Rejeitado',draft:'Rascunho',sent:'Enviado',
+ expired:'Expirado',superseded:'Substituído'})[v];
+export const channels={email:'Email',phone:'Telefone',whatsapp:'WhatsApp',in_person:'Presencial',other:'Outro'} as const;
 export const money=(n:number)=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n/100);
 export const date=(s:string)=>new Date(s).toLocaleDateString('pt-PT',{timeZone:'Europe/Lisbon'});
 export const post=(body:unknown)=>({method:'POST',body:JSON.stringify(body)});
