@@ -1,0 +1,7 @@
+.technical-visit { overflow-wrap:anywhere; }
+.technical-report { margin-top:12px; }
+.technical-report-fields > .field { min-width:0; }
+.technical-report-fields textarea { min-height:76px; }
+.technical-visits-date { max-width:230px; margin:12px 0; }
+.technical-report-details { display:grid; gap:8px; margin:10px 0; }
+.technical-report-details dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }

@@ -5,7 +5,9 @@ import {randomUUID} from 'node:crypto';
 import {writeFile} from 'node:fs/promises';
 import bcrypt from 'bcryptjs';
 import pg from 'pg';
-import {checkAssigned,checkBeforeAssignment} from './work-order-visibility-checks.mjs';
+import {checkBeforeAssignment,checkAssigned} from './work-order-visibility-checks.mjs';
+import {checkTechnicianDatabase,checkTechnicianModuleGuards} from './technician-access-checks.mjs';
+import {checkTechnicalVisits} from './technical-visits-checks.mjs';
 
 const {WORK_ORDERS_TEST_ADMIN, DATABASE_URL, WORK_ORDERS_TEST_FIXTURE} = process.env;
 function localTestDatabase(value){
@@ -56,8 +58,12 @@ try{
   [otherTechnician,finance,email('other'),email('finance'),hashed]);
  await db.query(`insert into valuzy_core.user_permissions(user_id,module,can_view,can_approve,can_create,can_edit) values
   ($1,'requests',true,false,false,false),($1,'quotes',true,true,false,false),($1,'work_orders',true,false,false,false),
-  ($2,'requests',true,false,false,false),($2,'quotes',true,false,false,false),($2,'work_orders',true,false,true,true),
-  ($3,'work_orders',true,false,false,false),($4,'work_orders',true,false,false,false),($5,'work_orders',true,false,false,false)`,
+  ($1,'clients',true,false,false,false),($1,'inventory',true,false,false,false),($5,'requests',true,false,false,false),
+  ($5,'quotes',true,false,false,false),($2,'requests',true,false,false,false),($2,'quotes',true,true,true,true),
+  ($2,'clients',true,false,false,false),($2,'inventory',true,false,false,false),($2,'calendar',true,false,false,true),
+  ($2,'invoices',true,false,false,false),($2,'accounts',true,false,false,false),($2,'work_orders',true,true,true,true),
+  ($3,'work_orders',true,false,false,false),($4,'work_orders',true,false,false,false),($5,'work_orders',true,false,false,false),
+  ($4,'calendar',true,false,false,false)`,
   [approver,technician,disabled,otherTechnician,finance]);
  await db.query(`insert into valuzy_core.company_settings(profile,updated_by) values($1,$2)`,
   [{name:'Empresa fictícia',nif:'123456789',email:'empresa@example.invalid',rates:['23'],quote:'ORC'},developer]);
@@ -66,10 +72,20 @@ try{
  const token=await login('developer'), approvalToken=await login('approver'), reader=await login('technician');
  const other=await login('other'), financeToken=await login('finance');
  const call=(method,path,body,status=200,code)=>request(method,path,{token,body,status,code}).then(r=>r.data);
+ const commercial=(method,path,body)=>request(method,path,{token:approvalToken,body}).then(r=>r.data);
  const {client}=await call('POST','/clients',{name:'Cliente fictício',kind:'company',nif:'',email:'',phone:'',address:'',
-  postalCode:'',city:'Lisboa',country:'PT',origin:'other'},201);
+  postalCode:'',city:'Lisboa',country:'PT',origin:'other',discount:'7',paymentTerms:'A 60 dias'},201);
+ const inventory={product:'Material de teste',unit:'h',location:'Armazém de teste',notes:'Nota comercial do inventário',
+  quantity:'15,250',pcm:'84,95',pcu:'95,10',as_of:clock.today};
+ const {id:item}=await call('POST','/records/inventory/create',{fields:{...inventory,reference:'MAT-OT'}});
+ await call('POST','/records/inventory/create',{fields:{...inventory,reference:'MAT-OUTRO'}});
+ const stock={item,reference:'MAT-OT',count:{reference:'MAT-OT',qty:'15.250',unit:'h',asOf:clock.today}};
+ assert.equal((await commercial('GET','/clients')).clients[0].paymentTerms,'A 60 dias');
+ assert.equal((await commercial('GET',`/records/inventory/${item}/history`))[0].pcm,'84.95');
  const fields={contact:'Receção',site:'Lisboa · Local de teste',description:'Montagem de bancada',notes:'Notas do pedido',
   assignee:developer,stage:'visit',next_step:'Visita técnica',visit_date:null};
+ const visitFixture=await checkTechnicalVisits({db,request,call,clientId:client.id,fields,clock,
+  technician,otherTechnician,reader,other});
  const source=await call('POST','/requests',{client_id:client.id,fields});
  const visit=await call('POST','/visits',{request_id:source.id,request_version:source.version,date:clock.tomorrow,
   time:'10:00',minutes:30,technician:developer});
@@ -88,7 +104,7 @@ try{
  const current=await call('PUT','/requests/'+source.id,{version:source.version,fields:quoteFields});
  const path='/quotes/'+source.id;
  const quote={request_version:current.version,validUntil:clock.tomorrow,terms:'A 30 dias',internalNotes:'Dado interno fictício',
-  lines:[{kind:'service',item:null,label:'Montagem da bancada',qty:'2,5',unit:'h',cost:'8',margin:'20',discount:'10',vat:'23'}]};
+  lines:[{kind:'material',item,label:'Montagem da bancada',qty:'2,5',unit:'h',cost:'8',margin:'20',discount:'10',vat:'23'}]};
  await call('POST',path,{...quote,revision:0});
  await call('POST',path,{...quote,revision:1});
  await call('POST',path+'/send',{revision:2,sentDate:clock.today});
@@ -101,7 +117,8 @@ try{
  await request('POST','/work-orders',{token:approvalToken,body:origin,status:403});
  await call('POST','/work-orders',{...origin,quoteRevision:1},409,'QUOTE_APPROVAL');
  await call('POST','/work-orders',{...origin,totalCents:10},400,'INVALID');
- const [a,b]=await Promise.all([call('POST','/work-orders',origin),call('POST','/work-orders',origin)]);
+ const withNotes={...origin,operationalNotes:'Usar a entrada lateral'};
+ const [a,b]=await Promise.all([call('POST','/work-orders',withNotes),call('POST','/work-orders',withNotes)]);
  assert.equal(a.id,b.id);assert.equal(Number(a.created)+Number(b.created),1);
  assert.deepEqual(await call('POST','/work-orders',origin),{id:a.id,created:false});
  const order='/work-orders/'+a.id;
@@ -109,9 +126,11 @@ try{
  assert.equal(d.client_id,client.id);assert.equal(d.client_name,'Cliente fictício');assert.equal(d.request_version,current.version);
  assert.equal(d.quote_revision,2);assert.equal(d.status,'pending');
  assert.deepEqual(d.pricing,{currency:'EUR',baseCents:2250,taxCents:518,totalCents:2768});
- assert.deepEqual(d.lines,[{item:null,label:'Montagem da bancada',kind:'service',qty:'2,5',unit:'h',
+ assert.deepEqual(d.lines,[{item,reference:'MAT-OT',label:'Montagem da bancada',kind:'material',qty:'2,5',unit:'h',
   discount:'10',vat:'23',unitPriceCents:1000,netCents:2250,taxCents:518,totalCents:2768}]);
  assert.ok(!JSON.stringify(d).includes('Dado interno'));
+ await request('GET',path,{token:financeToken});
+ await checkTechnicianModuleGuards({request,token:reader,quotePath:path,requestId:source.id,item,technician,manage:call});
  await checkBeforeAssignment({request,call,reader,commercial:approvalToken,finance:financeToken,other,order,origin,technician});
  assert.ok(!(await call('GET','/work-orders/team')).some(t=>t.id===disabled||t.id===approver));
  await call('PATCH',order+'/assignment',{technicianId:disabled,version:1},409,'TECHNICIAN');
@@ -130,10 +149,12 @@ try{
  const unrelated=await call('POST','/work-orders',otherOrigin);
  const another='/work-orders/'+unrelated.id;
  await call('PATCH',another+'/assignment',{technicianId:otherTechnician,version:1});
- await checkAssigned({request,call,reader,other,order,origin,another,otherOrigin,id:a.id});
+ await checkAssigned({request,call,reader,other,order,origin,another,otherOrigin,id:a.id,stock:stock.count});
+ await checkTechnicianDatabase({db,actor:technician,order:a.id,other:unrelated.id,stock});
  await call('PATCH',order+'/assignment',{technicianId:otherTechnician,version:2});
  await request('GET',order,{token:reader,status:404});
- assert.equal((await request('GET',`/work-orders/source/${source.id}/2`,{token:reader})).data,null);
+ assert.equal((await call('GET',`/work-orders/source/${source.id}/2`)).id,a.id);
+ await request('GET',`/work-orders/source/${source.id}/2`,{token:reader,status:403});
  await call('PATCH',order+'/assignment',{technicianId:technician,version:3});
  for(const [status,version] of [['in_progress',4],['completed',5]])
   await request('PATCH',order+'/status',{token:reader,body:{status,version}});
@@ -151,18 +172,18 @@ try{
  await db.query("delete from valuzy_core.user_permissions where user_id=$1 and module='work_orders'",[finance]);
  await request('GET','/work-orders',{token:financeToken,status:403});
  await request('GET',order,{token:financeToken,status:403});
- // A conta usada no navegador fica com o perfil operacional comum, sem acesso comercial separado.
- await db.query("delete from valuzy_core.user_permissions where user_id=$1 and module in ('requests','quotes')",[technician]);
+ // As Ordens de trabalho mantêm-se acessíveis sem depender dos módulos comerciais.
+ await db.query("delete from valuzy_core.user_permissions where user_id=$1 and module='requests'",[technician]);
  await request('GET',path,{token:reader,status:403});
  await request('GET',`/work-orders/source/${source.id}/2`,{token:reader,status:403});
  assert.equal((await request('GET',order,{token:reader})).data.pricing,null);
  // Ordem ativa para a inspeção visual opcional da interface.
  if(WORK_ORDERS_TEST_FIXTURE){
   const browserOrigin=await acceptedOrder();
-  const active=await call('POST','/work-orders',browserOrigin);
+  const active=await call('POST','/work-orders',{...browserOrigin,operationalNotes:'Usar a entrada lateral'});
   await call('PATCH','/work-orders/'+active.id+'/assignment',{technicianId:technician,version:1});
   await writeFile(WORK_ORDERS_TEST_FIXTURE,JSON.stringify({email:email('developer'),technicianEmail:email('technician'),
-   password,orderId:active.id,otherId:unrelated.id,requestId:browserOrigin.requestId}),{mode:0o600});
+   password,orderId:active.id,otherId:unrelated.id,requestId:browserOrigin.requestId,...visitFixture}),{mode:0o600});
  }
  console.log(`Percurso, permissões, concorrência, montantes e auditoria: ${checks} respostas HTTP verificadas.`);
 } finally {

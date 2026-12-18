@@ -2,8 +2,8 @@ import type {PoolClient} from 'pg';
 import {withTransaction} from '../../db';
 import {AppError} from '../../lib/errors';
 import {readApprovedWorkOrderSource} from '../quotes/work-order-source';
-import type {Assignment,Origin,Progress} from './model';
-import {detail,summary} from './projection';
+import type {Assignment,CreateOrder,Origin,Progress} from './model';
+import {detail,joinSales,summary} from './projection';
 
 function scope<T>(actor:string,fn:(c:PoolClient)=>Promise<T>){
  return withTransaction(async c=>{
@@ -15,7 +15,7 @@ function scope<T>(actor:string,fn:(c:PoolClient)=>Promise<T>){
 export function list(actor:string,page:number){
  return scope(actor,async c=>{
   const {rows}=await c.query(`select ${summary} from valuzy_core.work_orders w
-   left join valuzy_core.users u on u.id=w.technician_id
+   left join valuzy_core.users u on u.id=w.technician_id ${joinSales}
    order by w.created_at desc,w.id desc limit 21 offset $1`,[(page-1)*20]);
   return {rows:rows.slice(0,20),more:rows.length>20};
  });
@@ -24,7 +24,7 @@ export function list(actor:string,page:number){
 export function load(actor:string,id:string){
  return scope(actor,async c=>{
   const {rows:[row]}=await c.query(`select ${detail} from valuzy_core.work_orders w
-   left join valuzy_core.users u on u.id=w.technician_id where w.id=$1`,[id]);
+   left join valuzy_core.users u on u.id=w.technician_id ${joinSales} where w.id=$1`,[id]);
   if(!row)throw new AppError(404,'NOT_FOUND','Ordem de trabalho não encontrada.');
   return row;
  });
@@ -46,18 +46,21 @@ export function byOrigin(actor:string,source:Origin){
  return scope(actor,c=>findOrigin(c,source));
 }
 
-export function create(actor:string,source:Origin){
+export function create(actor:string,source:CreateOrder){
  return scope(actor,async c=>{
   const approval=await readApprovedWorkOrderSource(c,source.requestId);
   if(!approval||approval.origin.quoteRevision!==source.quoteRevision)
    throw new AppError(409,'QUOTE_APPROVAL','A ordem só pode ser criada a partir da versão aprovada.');
-  const {reference,site,clientName,pricing,lines}=approval;
+  const {reference,site,clientName,contact,pricing,lines}=approval;
   const {rows:[row]}=await c.query<{id:string}>(`insert into valuzy_core.work_orders
    (request_id,request_version,quote_revision,client_id,approved_at,snapshot,created_by,updated_by)
-   select q.request_id,q.request_version,q.revision,$3,q.decided_at,$4,$5,$5 from valuzy_core.quote_versions q
+   select q.request_id,q.request_version,q.revision,$3,q.decided_at,valuzy_core.work_order_operational_snapshot($4),$5,$5 from valuzy_core.quote_versions q
    where q.request_id=$1 and q.revision=$2 and q.decision='accepted'
    on conflict(request_id,quote_revision) do nothing returning id`,
-   [source.requestId,source.quoteRevision,approval.clientId,{reference,site,clientName,pricing,lines},actor]);
+   [source.requestId,source.quoteRevision,approval.clientId,
+    {reference,site,clientName,contact,lines,operationalNotes:source.operationalNotes||null},actor]);
+  if(row)await c.query('insert into valuzy_core.work_order_sales(work_order_id,pricing,lines) values($1,$2,$3)',
+   [row.id,pricing,JSON.stringify(lines)]);
   // Uma segunda instrução em READ COMMITTED vê a transação concorrente que ganhou o INSERT.
   const order=row??await findOrigin(c,source);
   if(!order)throw new AppError(409,'QUOTE_APPROVAL','Não foi possível abrir a ordem para esta versão.');

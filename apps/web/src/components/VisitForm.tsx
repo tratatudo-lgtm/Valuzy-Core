@@ -1,11 +1,13 @@
 import {useEffect,useState} from 'react';
 import {apiRequest} from '../lib/api';
 import type {RequestRow} from '../lib/requests';
+import type {TechnicalReport} from '../lib/technical-visits';
 
 export type Visit={
  id:string;version:number;request_id:string;technician:string;responsible:string;
  date:string;time:string;minutes:number;status:'scheduled'|'cancelled'|'done';
  site:string;contact:string;client:string|null;description:string;result:string;started:boolean;
+ technical_report:TechnicalReport|null;
 };
 type Person={id:string;name:string;role:string};
 type Props={target:Visit|RequestRow;mode:'schedule'|'cancelled'|'done';close:()=>void;saved:(date:string)=>void};

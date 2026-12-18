@@ -42,6 +42,7 @@ export function PermissionsPage() {
       <Link to="/staff/users" className="users-link">Voltar aos utilizadores</Link>
       <h3>{data?.name ?? 'Permissões individuais'}</h3>
       <p className="muted">Sem autorização de visualização, nenhuma ação é permitida. Os novos funcionários começam sem acesso aos módulos.</p>
+      {data?.grantable?.work_orders?.length===2&&<p className="muted">Para Técnico, Agenda dá acesso só às visitas atribuídas. Ordens de trabalho dá acesso só às ordens atribuídas.</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="users-notice" role="status">{notice}</p>}
     </section>
@@ -53,7 +54,7 @@ export function PermissionsPage() {
         return <fieldset className="permission-module" key={module.id}>
           <legend>{module.label}</legend>
           <div className="permission-options">{actions.map(a=><label key={a.id}>
-            <input type="checkbox" checked={row[a.id]} disabled={busy || (a.id!=='view'&&!row.view)} onChange={e=>toggle(module.id,a.id,e.target.checked)}/>{a.label}
+            <input type="checkbox" checked={row[a.id]} disabled={busy || (data.grantable!==undefined&&!data.grantable[module.id]?.includes(a.id)) || (a.id!=='view'&&!row.view)} onChange={e=>toggle(module.id,a.id,e.target.checked)}/>{a.label}
           </label>)}</div>
         </fieldset>;
       })}

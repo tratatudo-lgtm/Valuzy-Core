@@ -3,7 +3,7 @@ import {ZodError} from 'zod';
 import {requireAuth} from '../../middleware/auth';
 import {requirePermission} from '../../middleware/permissions';
 import {AppError,forbidden} from '../../lib/errors';
-import {assignment,id,origin,page,progress} from './model';
+import {assignment,createOrderInput,id,origin,page,progress} from './model';
 import {byOrigin,change,create,list,load,team} from './repository';
 
 function handle(fn:(actor:string,req:Request)=>Promise<unknown>):RequestHandler{
@@ -36,6 +36,6 @@ workOrdersRouter.get('/source/:requestId/:quoteRevision',...quoteAccess,handle((
  origin.parse({requestId:req.params.requestId,quoteRevision:Number(req.params.quoteRevision)}))));
 workOrdersRouter.get('/:id',handle((actor,req)=>load(actor,id.parse(req.params.id))));
 workOrdersRouter.post('/',requireGlobalScope,requirePermission('work_orders','create'),...quoteAccess,
- handle((actor,req)=>create(actor,origin.parse(req.body))));
+ handle((actor,req)=>create(actor,createOrderInput.parse(req.body))));
 workOrdersRouter.patch('/:id/assignment',requireGlobalScope,canEdit,handle((actor,req)=>change(actor,id.parse(req.params.id),assignment.parse(req.body))));
 workOrdersRouter.patch('/:id/status',canEdit,handle((actor,req)=>change(actor,id.parse(req.params.id),progress.parse(req.body))));

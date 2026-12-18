@@ -11,15 +11,15 @@ function scoped<T>(actor:string,fn:(c:PoolClient)=>Promise<T>){
 }
 export function team(actor:string){
  return scoped(actor,async c=>(await c.query(`select u.id,u.name,u.role from valuzy_core.users u
- where u.status='active' and (u.role in ('owner','admin','developer') or (u.role='technician'
- and (select count(*) from valuzy_core.user_permissions p where p.user_id=u.id
- and p.module in ('calendar','requests') and p.can_view)=2))
+ where valuzy_core.visit_assignee(u.id)
  order by (u.role='technician') desc,u.name`)).rows);
 }
 export function list(actor:string,from:string,page:number){
  return scoped(actor,async c=>{
   const {rows}=await c.query(`select v.id,v.request_id,v.version,v.technician,v.minutes,
    v.status,v.result,u.name as responsible,r.site,r.contact,r.description,b.name as client,
+   (select jsonb_build_object('observations',t.observations,'measurements',t.measurements,
+     'materials',t.materials,'outcome',t.outcome) from valuzy_core.visit_technical_reports t where t.visit_id=v.id) as technical_report,
    to_char(v.starts_at at time zone 'Europe/Lisbon','YYYY-MM-DD') as date,
    to_char(v.starts_at at time zone 'Europe/Lisbon','HH24:MI') as time,
    v.starts_at<=now() as started

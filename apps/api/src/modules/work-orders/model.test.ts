@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {assignment,origin,page,progress} from './model';
+import {assignment,createOrderInput,origin,page,progress} from './model';
 
 const requestId='06d1254a-77a0-4400-a1ae-cc392d5f7e10';
 it('aceita apenas a origem exata, sem totais manipuláveis pelo cliente',()=>{
@@ -8,6 +8,12 @@ it('aceita apenas a origem exata, sem totais manipuláveis pelo cliente',()=>{
  expect(origin.safeParse({...input,pricing:{totalCents:1}}).success).toBe(false);
  expect(origin.safeParse({...input,quoteRevision:0}).success).toBe(false);
  expect(origin.safeParse({...input,quoteRevision:2147483648}).success).toBe(false);
+});
+it('recebe uma nota operacional explícita sem aceitar notas ou dados comerciais do cliente',()=>{
+ const input={requestId,quoteRevision:3,operationalNotes:'  Usar a entrada lateral  '};
+ expect(createOrderInput.parse(input).operationalNotes).toBe('Usar a entrada lateral');
+ expect(createOrderInput.safeParse({...input,internalNotes:'Condição comercial'}).success).toBe(false);
+ expect(createOrderInput.safeParse({...input,operationalNotes:'x'.repeat(2001)}).success).toBe(false);
 });
 it('exige a versão atual na atribuição e separa estados de campos comerciais',()=>{
  expect(assignment.safeParse({technicianId:requestId,version:1}).success).toBe(true);

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth,requireRole } from '../../middleware/auth';
 import { searchArchive } from './archive';
+import { archiveReport } from './report';
 
 export const sageRouter=Router();
 const filters=z.object({
@@ -15,6 +16,8 @@ sageRouter.post('/search',requireAuth,requireRole('developer'),async(req,res)=>{
   const input=filters.safeParse(req.body);
   if(!input.success){res.status(400).json({error:{message:'Filtros inválidos.'}});return;}
   try {
-    res.json({rows:await searchArchive(input.data)});
+    const lookup=input.data;
+    const report={date:archiveReport.date,inventory:lookup.kind==='I'?archiveReport.inventory:null};
+    res.json({rows:await searchArchive(lookup),report});
   }catch{res.status(500).json({error:{message:'Erro ao consultar o arquivo.'}});}
 });

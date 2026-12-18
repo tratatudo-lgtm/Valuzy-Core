@@ -2,6 +2,7 @@ import {Link} from 'react-router-dom';
 import '../styles/work-orders.css';
 import {date,money} from '../lib/quotes';
 import {orderCode,quoteReference,statusLabels,type Detail} from '../lib/work-orders';
+import {WorkOrderStock} from './WorkOrderStock';
 
 export function WorkOrderSummary({order,canOpenQuote}:{order:Detail;canOpenQuote:boolean}){
  return <>
@@ -11,9 +12,12 @@ export function WorkOrderSummary({order,canOpenQuote}:{order:Detail;canOpenQuote
    <p><strong>Responsável:</strong> {order.technician_name??'Por atribuir'}</p>
    <p><strong>Cliente:</strong> {order.client_name??'Nome indisponível na versão aprovada'}</p>
    <p><strong>Local:</strong> {order.site}</p>
-   <p><strong>Pedido:</strong> {order.request_id.slice(0,8).toUpperCase()} · V{order.request_version}</p>
-   <p><strong>Orçamento:</strong> {order.pricing&&canOpenQuote?<Link to={'/staff/quotes/'+order.request_id}>{quoteReference(order)}</Link>:quoteReference(order)}
-    {' · Aprovado a '+date(order.approved_at)}</p>
+   {order.contact&&<p><strong>Contacto para a intervenção:</strong> {order.contact}</p>}
+   {order.pricing&&<>
+    <p><strong>Pedido:</strong> {order.request_id.slice(0,8).toUpperCase()} · V{order.request_version}</p>
+    <p><strong>Orçamento:</strong> {canOpenQuote?<Link to={'/staff/quotes/'+order.request_id}>{quoteReference(order)}</Link>:quoteReference(order)}
+     {' · Aprovado a '+date(order.approved_at)}</p>
+   </>}
   </section>
   <section className="card">
    <h3>{order.pricing?'Valores da versão aprovada':'Trabalhos a executar'}</h3>
@@ -29,5 +33,9 @@ export function WorkOrderSummary({order,canOpenQuote}:{order:Detail;canOpenQuote
     </li>)}
    </ul>
   </section>
+  {order.operational_notes&&<section className="card">
+   <h3>Nota para a intervenção</h3><p className="work-order-note">{order.operational_notes}</p>
+  </section>}
+  <WorkOrderStock counts={order.stock??[]} />
  </>;
 }

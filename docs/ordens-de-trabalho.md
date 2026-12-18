@@ -2,9 +2,9 @@
 
 ## Percurso interno
 
-1. Registar o pedido, concluir a visita quando aplicável e preparar o orçamento.
+1. Registar o pedido, concluir a [visita atribuída](visitas-tecnicas.md) quando aplicável e preparar o orçamento.
 2. Registar a decisão do cliente no orçamento como habitualmente. A aceitação não abre uma ordem por si só.
-3. Na versão aprovada, selecionar **Criar ordem de trabalho**. Se já existir, aparece **Abrir ordem de trabalho**. Também é possível abrir ordens pela lista do menu Operação.
+3. Na versão aprovada, escrever, se necessário, uma nota operacional visível ao técnico e selecionar **Criar ordem de trabalho**. Não pôr preços, condições comerciais nem notas de orçamento no texto operacional. Se a ordem já existir, aparece **Abrir ordem de trabalho**. Também é possível abrir ordens pela lista do menu Operação.
 4. Na ordem, escolher um técnico responsável ativo com acesso ao módulo (ou um perfil de administração). A ordem passa de **Por atribuir** para **Atribuída**. Pode mudar-se o responsável antes da conclusão.
 5. Usar **Iniciar execução** e depois **Concluir ordem**. O MVP não reabre ordens concluídas. Não trata horas, consumos, anexos, assinaturas ou faturação.
 
@@ -12,8 +12,9 @@
 
 A ordem guarda ligações para a versão aprovada do orçamento, a versão original do pedido e o cliente. O serviço guarda a referência, o local, o nome comercial que constava no orçamento e os valores aprovados em cêntimos, sem voltar a calcular preços nem copiar custos, margens, comprovativos ou notas internas. Uma aprovação anterior sem montantes completos e coerentes não permite criar a ordem. Não há criação em massa para aprovações antigas.
 
-- Para o perfil **Técnico**, **Visualizar** mostra apenas ordens das quais é responsável. Mostra referência, cliente, local, estado e trabalhos a executar, sem preços, descontos, IVA ou totais. Se outro responsável for atribuído, a ordem deixa de estar disponível para o técnico anterior. Com **Editar**, o técnico pode iniciar e concluir as próprias ordens, sem criar ordens nem gerir responsáveis.
-- Para outros perfis com **Visualizar**, a lista inclui todas as ordens e os respetivos valores de venda. Comercial e Financeiro só têm acesso se lhes for concedida a permissão do módulo. Esta política não atribui permissões novas nem altera as permissões do módulo de Orçamentos.
+- Para o perfil **Técnico**, **Visualizar** mostra apenas ordens das quais é responsável. Mostra nome do cliente, local, contacto, estado, nota operacional e trabalhos a executar, sem preços, descontos, IVA ou totais. Em ordens ativas, mostra só as últimas contagens registadas para os artigos associados, sem valorização, reservas ou garantia de stock atual. Se outro responsável for atribuído, a ordem deixa de estar disponível para o técnico anterior. Com **Editar**, o técnico pode iniciar e concluir as próprias ordens, sem criar ordens nem gerir responsáveis.
+- Os limites do perfil Técnico prevalecem sobre permissões individuais antigas. Orçamentos/PDF, Faturação, Contas correntes, fichas gerais de clientes, Inventário e os históricos gerais de Pedidos/Agenda não são acessíveis. A Agenda técnica separada permite apenas visitas atribuídas. As notas comerciais ficam na origem e não são copiadas para a ordem. A nota da intervenção é um campo próprio.
+- Para outros perfis com **Visualizar**, a lista inclui todas as ordens e os respetivos valores de venda. Comercial e Financeiro só têm acesso se lhes for concedida a permissão do módulo. As suas permissões existentes conservam-se.
 - Para os perfis que não são técnicos, **Criar** exige também visualizar Pedidos e Orçamentos. Aprovar o orçamento continua a ser uma ação separada.
 - **Editar** permite a um perfil autorizado que não seja técnico atribuir, reatribuir e avançar o estado. Não altera as ligações de origem nem os valores. Conflitos com outra edição obrigam a atualizar a ordem antes de tentar de novo.
 - Criação, atribuição e alterações de estado ficam na auditoria com autor, versão e valores operacionais anterior/novo. As permissões existentes de consulta da auditoria mantêm-se.
@@ -35,6 +36,6 @@ psql "$WORK_ORDERS_TEST_ADMIN" -X -v ON_ERROR_STOP=1 -f supabase/tests/quote_lif
 node apps/api/scripts/work-orders-smoke.mjs
 ```
 
-O ensaio HTTP autentica contas fictícias, liga cliente, pedido e visita à versão certa do orçamento, regista a aprovação com outra conta e abre a ordem. Também verifica concorrência, visibilidade por responsável em lista, detalhe e origem, ausência de campos comerciais, permissões de criação, atribuição e execução, montantes e auditoria. Deixa os dados fictícios na base descartável para inspeção. Nunca usar as credenciais ou bases de produção.
+O ensaio HTTP autentica contas fictícias, liga cliente, pedido e visita à versão certa do orçamento, regista a aprovação com outra conta e abre a ordem. Verifica a concorrência, a visibilidade por responsável, os montantes e a auditoria. Exercita ainda a política perante permissões comerciais antigas, a separação de notas e de valores, e consulta a base de dados com a role da API e a identidade de um técnico fictício. Nunca usar as credenciais ou bases de produção.
 
-Antes de publicar, rever `0021_work_orders.sql` e `0022_work_order_visibility.sql` num ambiente de validação. A 0022 altera apenas as políticas, o índice e a guarda de atribuição; não altera os dados guardados. Aplicar ambas apenas ao esquema `valuzy_core` antes de pôr a nova API e interface em serviço. A versão antiga da API não retira valores comerciais das ordens atribuídas; não servir tráfego técnico pela versão antiga durante a transição nem reverter para essa versão com o módulo acessível a técnicos. A passagem por produção é uma etapa separada. Não há alterações ao Diamante nem movimentos de stock.
+Antes de publicar, validar `0021`, `0022` e `0023` e o plano de restauro em ambiente isolado. A 0023 move os valores aprovados para uma tabela interna com RLS, sem recalcular cêntimos, mudar permissões individuais armazenadas ou criar novos eventos para ordens existentes. É incompatível com a API anterior de Ordens; não servir a API anterior após aplicar 0023. Prever manutenção ou desativar o acesso durante a transição; a API antiga não deve voltar a servir técnicos. A passagem por produção exige autorização separada. Não há alterações fora de `valuzy_core` nem movimentos de stock.

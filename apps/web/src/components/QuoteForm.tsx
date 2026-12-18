@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {apiRequest} from '../lib/api';
+import {TechnicalReportDetails} from './TechnicalReportDetails';
 import {date,marginPercent,money,post,type Detail,type Price,type Line} from '../lib/quotes';
 
 type Item={id:string;reference:string;unit:string;product:string};
@@ -42,7 +43,9 @@ export function QuoteForm({data,id,inventory,saved,cancel}:Props){
   <h3>{request.client} · Versão {(last?.revision??0)+1}</h3>
   <p>{request.site}</p>
   {data.visits.length>0&&<details><summary>Resultados das visitas · uso interno</summary>
-   {data.visits.map((v,i)=><p key={i}>{date(v.starts_at)} · {v.result}</p>)}
+   {data.visits.map((v,i)=><div key={i}><p>{date(v.starts_at)} · {v.result}</p>
+    {v.technical_report&&<TechnicalReportDetails report={v.technical_report}/>}
+   </div>)}
   </details>}
   <p className="muted small">A margem incide sobre o preço de venda; o acréscimo incide sobre o custo. Indique o custo unitário em cada linha. Os totais de existências do Sage não são custos unitários.</p>
   <fieldset disabled={busy} className="quote-fields">

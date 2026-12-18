@@ -48,7 +48,7 @@ function OrderList(){
   {data&&!data.rows.length&&<p>Não há ordens de trabalho disponíveis nesta página.</p>}
   {data?.rows.map(order=><p key={order.id} className="client-card">
    <Link to={orderPath(order.id)}>{orderCode(order.id)}</Link>{order.client_name&&<> · {order.client_name}</>}<br/>
-   {quoteReference(order)} · {order.pricing&&<>{money(order.pricing.totalCents)} · </>} {statusLabels[order.status]}
+   {order.pricing&&<>{quoteReference(order)} · {money(order.pricing.totalCents)} · </>}{statusLabels[order.status]}
    {order.technician_name&&<> · {order.technician_name}</>}
   </p>)}
   <div className="client-actions">
