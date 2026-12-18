@@ -1,3 +1,4 @@
+import { WorkOrdersPage } from './pages/WorkOrdersPage';
 import { QuotesPage } from './pages/QuotesPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { RequestsPage } from './pages/RequestsPage';
@@ -84,6 +85,8 @@ export function App() {
           <Route path="sage" element={<SageRoute/>}/>
           <Route path="quotes" element={<QuotesPage/>}/>
           <Route path="quotes/:id" element={<QuotesPage/>}/>
+          <Route path="work-orders" element={<WorkOrdersPage/>}/>
+          <Route path="work-orders/:id" element={<WorkOrdersPage/>}/>
           <Route path="calendar" element={<CalendarPage/>}/>
           <Route path="requests" element={<RequestsPage/>}/>
           <Route path="company" element={<CompanyPage/>}/>

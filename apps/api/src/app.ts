@@ -23,6 +23,7 @@ import { sageRouter } from './modules/sage/sage.routes';
 
 import { recordsRouter } from './modules/records/routes';
 
+import { workOrdersRouter } from './modules/work-orders/routes';
 import { quotesRouter } from './modules/quotes/routes';
 import { visitsRouter } from './modules/visits/routes';
 import { requestsRouter } from './modules/requests/routes';
@@ -65,6 +66,7 @@ app.use('/api/audit', auditRouter);
 app.use('/api/clients', clientsRouter);
 app.use('/api/sage', sageRouter);
 app.use('/api/quotes',quotesRouter);
+app.use('/api/work-orders',workOrdersRouter);
 app.use('/api/visits',visitsRouter);
 app.use('/api/requests',requestsRouter);
 app.use('/api/company',companyRouter);

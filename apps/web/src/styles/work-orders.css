@@ -1,0 +1,7 @@
+.work-order-summary { display:grid; gap:6px; overflow-wrap:anywhere; }
+.work-order-summary h2 { margin-bottom:4px; }
+.work-order-lines { display:grid; gap:8px; list-style:none; margin:12px 0 0; padding:0; }
+.work-order-form .field > select {
+ width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--line);
+ border-radius:10px; background:white; color:inherit; font:inherit;
+}

@@ -12,11 +12,11 @@ Cada edição gera uma nova versão, sem sobrescrever a anterior. Versões antig
 
 Aplicar, por ordem, `supabase/migrations/0018_quote_lifecycle.sql`, `supabase/migrations/0019_quote_delivery.sql` e `supabase/migrations/0020_quote_late_response.sql` numa base de validação antes da nova API. Em bases de teste, executar `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/quote_lifecycle.sql`. A migração atua apenas em `valuzy_core`. Rascunhos antigos sem validade ou identificação comercial completa precisam de uma nova versão para registar o envio. Para envios já registados sem data efetiva, a referência para a data mínima de resposta é a data do registo. Manter deploy na Oracle separado até validar a recuperação das imagens Docker anteriores.
 
-## Contrato para a futura ordem de trabalho
+## Contrato para a ordem de trabalho
 
 `readApprovedWorkOrderSource` é um leitor interno. Devolve a revisão imutável aprovada, a versão original do pedido, referências de cliente/local, data de aprovação e os valores comerciais exatos em cêntimos, por linha e no total. Inclui base sem IVA, IVA, total, taxa de IVA, desconto, preço unitário e valor de venda da linha. Não recalcula nem consulta os preços atuais, e recusa uma versão com montantes incompletos ou incoerentes. Não cria ordens nem tem rota pública. O PostgreSQL já garante uma única aprovação por pedido e uma única linha por par `(request_id, revision)`.
 
-A futura operação deve autorizar `work_orders.create` no servidor e usar o mesmo actor e transação para ler a aprovação e criar a ordem. Na tabela futura, guardar o par de origem com chave externa para `quote_versions(request_id, revision)` e restrição **UNIQUE** sobre esse par. Uma tentativa concorrente ou repetida insere com `ON CONFLICT` sobre a chave de origem e recupera a ordem existente, sem criar outra. Não usar uma verificação prévia isolada como controlo de duplicação.
+A operação autoriza `work_orders.create` no servidor e usar o mesmo actor e transação para ler a aprovação e criar a ordem. A tabela guarda o par de origem com chave externa e restrição **UNIQUE**. A criação concorrente ou repetida devolve a mesma ordem. A aprovação não cria uma ordem automaticamente: a abertura parte do botão na versão aprovada. Ver [Ordens de trabalho](ordens-de-trabalho.md).
 
 ## Preparação da aprovação direta pelo cliente
 
