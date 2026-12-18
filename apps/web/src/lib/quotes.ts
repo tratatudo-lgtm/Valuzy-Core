@@ -20,3 +20,8 @@ export const date=(s:string)=>new Date(s).toLocaleDateString('pt-PT',{timeZone:'
 export const post=(body:unknown)=>({method:'POST',body:JSON.stringify(body)});
 export const marginPercent=(v?:string|null)=>v==null?'Não aplicável':v.replace('.',',')+'%';
 export const dateOnly=(s:string)=>s.split('-').reverse().join('/');
+
+export function quotePrintAccess(v:Pick<Version,'company_ready'|'decision'|'document'>){
+ if(v.company_ready&&(v.document.validUntil||v.decision))return 'regular';
+ return v.decision==='accepted'?'legacy':'blocked';
+}

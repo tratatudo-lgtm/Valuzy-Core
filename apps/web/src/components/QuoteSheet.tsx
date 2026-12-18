@@ -1,5 +1,5 @@
 import {createPortal} from 'react-dom';
-import {date,dateOnly,money,type Version} from '../lib/quotes';
+import {date,dateOnly,money,quotePrintAccess,type Version} from '../lib/quotes';
 import './quote-print.css';
 
 function Sheet({version}:{version:Version}){
@@ -26,11 +26,18 @@ function Sheet({version}:{version:Version}){
   <p>Este orçamento não serve de fatura.</p>
  </article>;
 }
+export function QuotePrintContent({version}:{version:Version}){
+ return <div id="quote-print">
+  {quotePrintAccess(version)==='blocked'?<p>PDF comercial indisponível para esta versão.</p>:<Sheet version={version}/>}
+ </div>;
+}
 export function QuoteSheet({version}:{version:Version}){
- const printable=version.company_ready&&(!!version.document.validUntil||!!version.decision);
+ const access=quotePrintAccess(version);
  return <>
   <Sheet version={version}/>
-  {printable&&createPortal(<div id="quote-print"><Sheet version={version}/></div>,document.body)}
-  {printable?<button className="button users-secondary" onClick={()=>{document.body.classList.add('printing-quote');try{window.print();}finally{document.body.classList.remove('printing-quote');}}}>Imprimir ou guardar PDF para o cliente</button>:<p>O PDF comercial exige nome, NIF, contacto válido e data de validade na versão.</p>}
+  {createPortal(<QuotePrintContent version={version}/>,document.body)}
+  {access==='legacy'&&<p>Esta versão aprovada pode ser exportada com os dados originais, mesmo que estejam incompletos.</p>}
+  {access==='blocked'?<p>O PDF comercial exige nome, NIF, contacto válido e data de validade na versão.</p>:
+   <button className="button users-secondary" onClick={()=>window.print()}>Imprimir ou guardar PDF para o cliente</button>}
  </>;
 }

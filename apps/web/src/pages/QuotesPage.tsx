@@ -43,7 +43,7 @@ export function QuotesPage(){
   catch(e){fail(e instanceof Error?e.message:'Não foi possível registar a alteração.');}
   finally{working(false);}
  }
- return <div className="dashboard">
+ return <div className="dashboard quotes-page">
   <section className="card">
    {id?<Link to="/staff/quotes">Todos os orçamentos</Link>:<p>Para começar, abra um <Link to="/staff/requests">pedido</Link> em «Preparar orçamento».</p>}
    {error&&<p role="alert">{error}</p>}
