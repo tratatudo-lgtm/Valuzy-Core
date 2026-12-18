@@ -3,6 +3,7 @@ import {withTransaction} from '../../db';
 import {AppError} from '../../lib/errors';
 import {readApprovedWorkOrderSource} from '../quotes/work-order-source';
 import type {Assignment,Origin,Progress} from './model';
+import {detail,summary} from './projection';
 
 function scope<T>(actor:string,fn:(c:PoolClient)=>Promise<T>){
  return withTransaction(async c=>{
@@ -10,11 +11,6 @@ function scope<T>(actor:string,fn:(c:PoolClient)=>Promise<T>){
   return fn(c);
  });
 }
-
-const summary=`w.id,w.request_id,w.request_version,w.quote_revision,w.client_id,w.approved_at,
- w.status,w.version,w.technician_id,u.name as technician_name,w.created_at,w.updated_at,
- w.snapshot->>'reference' as reference,w.snapshot->>'site' as site,w.snapshot->>'clientName' as client_name,
- w.snapshot->'pricing' as pricing`;
 
 export function list(actor:string,page:number){
  return scope(actor,async c=>{
@@ -27,7 +23,7 @@ export function list(actor:string,page:number){
 
 export function load(actor:string,id:string){
  return scope(actor,async c=>{
-  const {rows:[row]}=await c.query(`select ${summary},w.snapshot->'lines' as lines from valuzy_core.work_orders w
+  const {rows:[row]}=await c.query(`select ${detail} from valuzy_core.work_orders w
    left join valuzy_core.users u on u.id=w.technician_id where w.id=$1`,[id]);
   if(!row)throw new AppError(404,'NOT_FOUND','Ordem de trabalho não encontrada.');
   return row;
@@ -36,7 +32,8 @@ export function load(actor:string,id:string){
 
 export function team(actor:string){
  return scope(actor,async c=>(await c.query(`select u.id,u.name from valuzy_core.users u
-  where valuzy_core.work_order_access('edit') and valuzy_core.work_order_assignee(u.id)
+  where valuzy_core.work_order_global_scope() and valuzy_core.work_order_access('edit')
+   and valuzy_core.work_order_assignee(u.id)
   order by (u.role='technician') desc,u.name,u.id`)).rows);
 }
 
@@ -75,7 +72,11 @@ export function change(actor:string,id:string,input:Assignment|Progress){
    ${assigning?"technician_id=$4,status=case when status='pending' then 'assigned' else status end":"status=$4"}
    where id=$2 and version=$3 returning id,version`,
    [actor,id,input.version,assigning?input.technicianId:input.status]);
-  if(!row)throw new AppError(409,'STALE','A ordem foi alterada ou já não está disponível. Atualize a página.');
+  if(!row){
+   const visible=await c.query('select 1 from valuzy_core.work_orders where id=$1',[id]);
+   if(!visible.rowCount)throw new AppError(404,'NOT_FOUND','Ordem de trabalho não encontrada.');
+   throw new AppError(409,'STALE','A ordem foi alterada. Atualize a página.');
+  }
   return row;
  });
 }

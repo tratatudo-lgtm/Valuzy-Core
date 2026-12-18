@@ -22,12 +22,13 @@ function OrderDetail({id}:{id:string}){
   return ()=>{active=false;};
  },[id,refresh]);
  const perm=(module:string)=>data?.rights.permissions.find(p=>p.module===module);
+ const commercialView=!!data?.order.pricing;
  return <div className="dashboard">
-  <section className="card"><Link to="/staff/work-orders">Todas as ordens de trabalho</Link>
+  <section className="card"><Link to="/staff/work-orders">Voltar às ordens de trabalho</Link>
    {error&&<p role="alert">{error}</p>}{!error&&!data&&<p role="status">A carregar…</p>}</section>
   {data&&<>
-   <WorkOrderSummary order={data.order} canOpenQuote={!!(perm('requests')?.view&&perm('quotes')?.view)}/>
-   {perm('work_orders')?.edit&&<WorkOrderActions key={data.order.version} order={data.order} onChange={()=>setRefresh(n=>n+1)}/>}
+   <WorkOrderSummary order={data.order} canOpenQuote={commercialView&&!!(perm('requests')?.view&&perm('quotes')?.view)}/>
+   {perm('work_orders')?.edit&&<WorkOrderActions key={data.order.version} order={data.order} canAssign={commercialView} onChange={()=>setRefresh(n=>n+1)}/>}
   </>}
  </div>;
 }
@@ -44,10 +45,10 @@ function OrderList(){
  return <div className="dashboard"><section className="card">
   {error&&<p role="alert">{error}</p>}
   {!error&&!data&&<p role="status">A carregar…</p>}
-  {data&&!data.rows.length&&<p>Ainda não há ordens nesta página. As ordens são abertas a partir de orçamentos aprovados.</p>}
+  {data&&!data.rows.length&&<p>Não há ordens de trabalho disponíveis nesta página.</p>}
   {data?.rows.map(order=><p key={order.id} className="client-card">
    <Link to={orderPath(order.id)}>{orderCode(order.id)}</Link>{order.client_name&&<> · {order.client_name}</>}<br/>
-   {quoteReference(order)} · {money(order.pricing.totalCents)} · {statusLabels[order.status]}
+   {quoteReference(order)} · {order.pricing&&<>{money(order.pricing.totalCents)} · </>} {statusLabels[order.status]}
    {order.technician_name&&<> · {order.technician_name}</>}
   </p>)}
   <div className="client-actions">

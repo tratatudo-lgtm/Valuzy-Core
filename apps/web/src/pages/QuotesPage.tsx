@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
+import {useAuth} from '../auth';
 import {apiRequest} from '../lib/api';
 import type {PermissionsData} from '../lib/permissions';
 import {state,money,post,date,dateOnly,channels,marginPercent,quoteResponseWindow,type Detail,type Summary} from '../lib/quotes';
@@ -9,6 +10,7 @@ import {QuoteSheet} from '../components/QuoteSheet';
 
 export function QuotesPage(){
  const {id}=useParams();
+ const {user}=useAuth();
  const [page,go]=useState(1);
  const [list,show]=useState<{rows:Summary[];more:boolean}|null>(null);
  const [data,load]=useState<Detail|null>(null);
@@ -89,7 +91,7 @@ export function QuotesPage(){
      {v.response_channel&&<> · {channels[v.response_channel as keyof typeof channels]}</>}</p>
     <p>Registo: {v.decided_at&&date(v.decided_at)}{v.decided_by_name&&<> · {v.decided_by_name}</>} · {v.evidence}</p>
    </div>}
-   {v.decision==='accepted'&&access('work_orders')?.view&&<QuoteWorkOrder key={id+'-'+v.revision}
+   {v.decision==='accepted'&&user&&user.role!=='technician'&&access('work_orders')?.view&&<QuoteWorkOrder key={id+'-'+v.revision}
     requestId={id} revision={v.revision} canCreate={!!access('work_orders')?.create}/>}
    {!index&&v.status==='draft'&&current&&!changed&&perm?.edit&&(
     v.document.validUntil&&v.company_ready?<form key={'send-'+v.revision} className="client-form quote-form" onSubmit={async e=>{

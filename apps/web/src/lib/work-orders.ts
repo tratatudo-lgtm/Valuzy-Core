@@ -6,11 +6,11 @@ export type Summary={
  id:string;request_id:string;request_version:number;quote_revision:number;client_id:string;approved_at:string;
  status:Status;version:number;technician_id:string|null;technician_name:string|null;created_at:string;updated_at:string;
  reference:string|null;site:string;client_name:string|null;
- pricing:{currency:'EUR';baseCents:number;taxCents:number;totalCents:number};
+ pricing:{currency:'EUR';baseCents:number;taxCents:number;totalCents:number}|null;
 };
-export type Line={label:string;qty:string;unit:string;reference?:string;unitPriceCents:number;discount:string;
- vat:string;netCents:number;taxCents:number;totalCents:number};
-export type Detail=Summary&{lines:Line[]};
+type OperationalLine={label:string;qty:string;unit:string;reference?:string};
+type SalesLine=OperationalLine&{unitPriceCents:number;discount:string;vat:string;netCents:number;taxCents:number;totalCents:number};
+export type Detail=Summary&({pricing:null;lines:OperationalLine[]}|{pricing:NonNullable<Summary['pricing']>;lines:SalesLine[]});
 export type Assignee={id:string;name:string};
 
 export const orderCode=(id:string)=>'OT-'+id.slice(0,8).toUpperCase();
