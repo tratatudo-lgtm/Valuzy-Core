@@ -23,6 +23,8 @@ export async function listAudit(actorId:string,filters:Filters) {
             then a.metadata->>'role'
           when a.action='role_changed' and a.metadata->>'new_role' in ('owner','developer','admin','commercial','technician','finance')
             then a.metadata->>'new_role'
+          when a.entity='quote' and a.metadata->>'revision' ~ '^[1-9][0-9]{0,9}$'
+            then 'V'||(a.metadata->>'revision')
           else null end as detail
       from valuzy_core.audit_log a
       join valuzy_core.users viewer on viewer.id=$1

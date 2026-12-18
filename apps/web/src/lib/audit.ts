@@ -5,7 +5,7 @@ export const auditLabels={
   password_recovered:'Palavra-passe recuperada',permissions_changed:'Permissões alteradas',client_created:'Cliente criado',client_updated:'Ficha de cliente alterada',client_archived:'Cliente arquivado',client_reactivated:'Cliente reativado',
   suppliers_created:'Fornecedor criado',suppliers_updated:'Fornecedor atualizado',
   inventory_created:'Artigo criado',inventory_updated:'Contagem registada'
-,quote_created:'Versão de orçamento criada',quote_accepted:'Aceitação registada',quote_declined:'Recusa registada'
+,quote_created:'Orçamento criado',quote_revised:'Nova versão de orçamento',quote_sent:'Envio de orçamento registado',quote_accepted:'Aceitação registada',quote_declined:'Recusa registada'
  ,visit_created:'Visita marcada',visit_moved:'Visita remarcada',visit_done:'Visita concluída',visit_cancelled:'Visita cancelada'
  ,request_created:'Pedido criado',request_updated:'Pedido atualizado',company_updated:'Configurações da empresa atualizadas'
 } as const;

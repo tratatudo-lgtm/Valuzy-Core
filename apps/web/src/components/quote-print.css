@@ -1,6 +1,18 @@
+/* Campos próprios do orçamento. */
+.quote-fields { display:grid; gap:14px; border:0; padding:0; margin:0; min-width:0 }
+.quote-form textarea,.quote-form .field > select {
+ width:100%; padding:12px; border:1px solid #d0d5dd; border-radius:10px; background:white; font:inherit
+}
+.quote-form textarea { resize:vertical; font-weight:400 }
+.quote-document { overflow-wrap:anywhere; display:grid; gap:8px }
+.quote-identity { display:flex; flex-wrap:wrap; gap:4px 12px }
 #quote-print { display:none }
 @media print {
- body.printing-quote > *:not(#quote-print), body:has(> #quote-print) > *:not(#quote-print) {display:none!important}
+ /* O conteúdo interno nunca é uma fonte de impressão, mesmo sem PDF comercial. */
+ .quotes-page {display:none!important}
+ #root:has(.quotes-page) {display:none!important}
  #quote-print { display:block!important; color:#111; background:white; font:11pt/1.45 sans-serif }
+ #quote-print .quote-document { display:block }
+ #quote-print .quote-identity { margin:4pt 0 8pt }
  #quote-print section { break-inside:avoid; padding:8pt 0; border-bottom:1px solid #ccc }
 }
