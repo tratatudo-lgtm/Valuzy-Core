@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
 import {apiRequest} from '../lib/api';
 import type {PermissionsData} from '../lib/permissions';
-import {state,money,post,date,dateOnly,channels,marginPercent,type Detail,type Summary} from '../lib/quotes';
+import {state,money,post,date,dateOnly,channels,marginPercent,quoteResponseWindow,type Detail,type Summary} from '../lib/quotes';
 import {QuoteForm} from '../components/QuoteForm';
 import {QuoteSheet} from '../components/QuoteSheet';
 
@@ -37,6 +37,7 @@ export function QuotesPage(){
  const current=data?.request.stage==='quote';
  const accepted=data?.versions[0]?.decision==='accepted';
  const changed=v&&v.request_version!==data?.request.version;
+ const responseWindow=v&&data?quoteResponseWindow(v,data.request.today):null;
  async function record(action:'send'|'decision',body:unknown){
   working(true);fail('');
   try{await apiRequest('/quotes/'+id+'/'+action,post(body));update(n=>n+1);}
@@ -97,16 +98,17 @@ export function QuotesPage(){
       min={v.created_date} max={data?.request.today}/></label>
      <button className="button users-secondary" disabled={busy}>Registar envio já efetuado</button>
     </form>:<p>Crie uma versão com nome, NIF, contacto válido e validade antes de registar o envio.</p>)}
-   {!index&&v.status==='sent'&&current&&!changed&&perm?.approve&&<form key={v.revision} className="client-form quote-form" onSubmit={async e=>{
+   {!index&&responseWindow&&current&&!changed&&perm?.approve&&<form key={v.revision} className="client-form quote-form" onSubmit={async e=>{
     e.preventDefault();const fd=new FormData(e.currentTarget);
     if(!window.confirm('Registar a decisão comunicada pelo cliente para a versão '+v.revision+'? A decisão não poderá ser alterada.'))return;
     await record('decision',{revision:v.revision,decision:fd.get('decision'),evidence:fd.get('evidence'),
      channel:fd.get('channel'),responseDate:fd.get('responseDate')});
    }}>
+    {responseWindow.late&&<p>O prazo terminou em {dateOnly(responseWindow.latest)}. Só registe respostas comunicadas até essa data, com referência ao comprovativo.</p>}
     <label className="field">Resposta recebida do cliente<select name="decision" required defaultValue="">
      <option value="">Escolher resposta</option><option value="accepted">Aceitou</option><option value="declined">Recusou</option>
     </select></label>
-    <label className="field">Data em que o cliente respondeu<input name="responseDate" type="date" required min={v.response_earliest??v.created_date} max={data?.request.today}/></label>
+    <label className="field">Data em que o cliente respondeu<input name="responseDate" type="date" required min={responseWindow.earliest} max={responseWindow.latest}/></label>
     <label className="field">Canal<select name="channel" required defaultValue="">
      <option value="">Escolher canal</option>
      {Object.entries(channels).map(([k,label])=><option key={k} value={k}>{label}</option>)}

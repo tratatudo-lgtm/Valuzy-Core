@@ -25,3 +25,11 @@ export function quotePrintAccess(v:Pick<Version,'company_ready'|'decision'|'docu
  if(v.company_ready&&(v.document.validUntil||v.decision))return 'regular';
  return v.decision==='accepted'?'legacy':'blocked';
 }
+
+export function quoteResponseWindow(v:Pick<Version,'status'|'sent_at'|'document'|'response_earliest'|'created_date'>,today:string){
+ const validity=v.document.validUntil;
+ if(!v.sent_at||!validity||(v.status!=='sent'&&v.status!=='expired'))return null;
+ const earliest=v.response_earliest && v.response_earliest>v.created_date?v.response_earliest:v.created_date;
+ const latest=validity<today?validity:today;
+ return earliest<=latest?{earliest,latest,late:validity<today}:null;
+}

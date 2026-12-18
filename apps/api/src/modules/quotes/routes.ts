@@ -14,7 +14,7 @@ function handle(fn:(actor:string,req:Request)=>Promise<unknown>):RequestHandler{
    if(e instanceof AppError)return next(e);
    if(e instanceof z.ZodError)return next(new AppError(400,'INVALID','Verifique quantidades, custos, percentagens e campos obrigatórios.'));
    if((e as {code?:string}).code==='V0010')return next(new AppError(409,'STALE','O pedido ou o orçamento mudou. Atualize antes de continuar.'));
-   if((e as {code?:string}).code==='V0011')return next(new AppError(409,'VALIDITY','Crie uma versão com uma data de validade em vigor.'));
+   if((e as {code?:string}).code==='V0011')return next(new AppError(409,'VALIDITY','Para registar o envio, a validade tem de estar em vigor. Para registar a resposta, a versão tem de ter data de validade.'));
    if((e as {code?:string}).code==='V0012')return next(new AppError(400,'RESPONSE_DATE','A resposta deve ter uma data entre a criação do orçamento e hoje.'));
    if((e as {code?:string}).code==='V0013')return next(new AppError(409,'COMPANY','Preencha nome, NIF e pelo menos um contacto válido na ficha da empresa e crie uma nova versão.'));
    if((e as {code?:string}).code==='V0014')return next(new AppError(400,'SEND_DATE','A data de envio tem de estar entre a criação da versão e hoje, dentro da validade.'));
