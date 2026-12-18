@@ -23,7 +23,7 @@ export function SagePage(){
   useEffect(()=>{
     let active=true;
     setBusy(true);setError('');setRows([]);setReport(null);
-    apiRequest<{rows:Row[];report?:Report}>('/sage/search',{method:'POST',body:JSON.stringify(query)})
+    apiRequest<{rows:Row[];report:Report|null}>('/sage/search',{method:'POST',body:JSON.stringify(query)})
       .then(data=>{if(active){setRows(data.rows);setReport(data.report??null);}})
       .catch(()=>{if(active)setError('Não foi possível consultar os dados.');})
       .finally(()=>{if(active)setBusy(false);});
@@ -42,6 +42,7 @@ export function SagePage(){
           onClick={()=>{setTerm('');setQuery({kind,q:'',page:1,repeated:false});}}>{label}</button>)}</div>
       {totals&&<p className="muted small">O relatório indica {money(totals.pcmCents)} em PCM e {money(totals.pcuCents)} em PCU.
         A soma das linhas excede esses valores em {money(totals.pcmDifferenceCents)} e {money(totals.pcuDifferenceCents)}, respetivamente.</p>}
+      {stock&&!busy&&!error&&!totals&&<p className="muted small">Totais do relatório indisponíveis.</p>}
       {stock&&<p className="muted small">As contagens do arquivo não representam o stock atual.</p>}
       <form className="sage-controls" onSubmit={e=>{e.preventDefault();setQuery({...query,q:term,page:1});}}>
         <label className="field">{stock?'Referência ou produto':'Número, nome, NIF, zona ou contacto'}

@@ -10,16 +10,18 @@ function scope<T>(actor:string,fn:(c:PoolClient)=>Promise<T>){
  });
 }
 const notFound=()=>new AppError(404,'NOT_FOUND','Visita não encontrada.');
-const projection='select * from valuzy_core.technical_visit_rows($1,$2,$3)';
+const source='valuzy_core.technical_visit_rows($1,$2,$3)';
+const summary='id,date,time,minutes,status,site,client';
+const detail=`${summary},started,version,contact,observations,measurements,materials,outcome,report_version`;
 export function list(actor:string,from:string,page:number){
  return scope(actor,async c=>{
-  const {rows}=await c.query(projection,[from,null,(page-1)*20]);
+  const {rows}=await c.query(`select ${summary} from ${source}`,[from,null,(page-1)*20]);
   return {rows:rows.slice(0,20),more:rows.length>20};
  });
 }
 export function load(actor:string,id:string){
  return scope(actor,async c=>{
-  const {rows:[visit]}=await c.query(projection,[null,id,0]);
+  const {rows:[visit]}=await c.query(`select ${detail} from ${source}`,[null,id,0]);
   if(!visit)throw notFound();
   return visit;
  });

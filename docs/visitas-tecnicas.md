@@ -11,7 +11,7 @@
 ## Permissões e dados
 
 - Para Técnico, **Visualizar** em Agenda permite consultar só as próprias visitas atribuídas. **Editar** permite guardar e concluir essas visitas. Criar, reatribuir, cancelar, a Agenda geral e a vista geral de Pedidos não estão disponíveis a Técnico. Ter uma permissão individual antiga não abre esses percursos.
-- API e base de dados verificam a atribuição e o acesso em cada consulta ou operação. A reatribuição retira o acesso ao técnico anterior. O novo responsável pode continuar a ficha operacional dessa visita. As versões da visita e da ficha evitam sobrescritas em concorrência.
+- API e base de dados verificam a atribuição e o acesso em cada consulta ou operação. A reatribuição retira o acesso ao técnico anterior. O novo responsável pode continuar a ficha operacional dessa visita. As versões da visita e da ficha evitam sobrescritas em concorrência. A lista e a ficha verificam de novo ao regressar à página ou recuperar o foco. A ficha tem ainda **Atualizar ficha**. Se a consulta falhar, o ecrã retira os dados e o formulário; a perda de acesso também retira a ficha quando é detetada ao guardar. A reatribuição não consegue apagar dados que já tenham sido vistos, copiados ou registados fora da aplicação.
 - O registo técnico fica em `valuzy_core.visit_technical_reports`. Notas e resultados antigos da Agenda, descrição livre e notas do pedido, preços, custos, descontos, margens e faturação não são copiados nem devolvidos ao técnico. Usar os campos técnicos apenas para informação operacional; não escrever condições comerciais ou preços neles.
 - A auditoria regista quem guardou ou concluiu e a visita correspondente, sem incluir o texto da ficha. A consulta geral de auditoria continua reservada.
 

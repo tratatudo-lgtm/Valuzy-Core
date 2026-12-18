@@ -5,6 +5,7 @@ import {requirePermission} from '../../middleware/permissions';
 import {AppError,forbidden} from '../../lib/errors';
 import {assignment,createOrderInput,id,origin,page,progress} from './model';
 import {byOrigin,change,create,list,load,team} from './repository';
+import {advanceTechnical,listTechnical,loadTechnical} from './technical-repository';
 
 function handle(fn:(actor:string,req:Request)=>Promise<unknown>):RequestHandler{
  return async(req,res,next)=>{
@@ -26,16 +27,17 @@ const requireGlobalScope:RequestHandler=(req,_res,next)=>{
  if(req.auth!.role==='technician')return next(forbidden());
  next();
 };
+const technician=(req:Request)=>req.auth!.role==='technician';
 const canEdit=requirePermission('work_orders','edit');
 export const workOrdersRouter=Router();
 workOrdersRouter.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
 workOrdersRouter.use(requireAuth,requirePermission('work_orders','view'));
-workOrdersRouter.get('/',handle((actor,req)=>list(actor,page.parse(req.query.page))));
+workOrdersRouter.get('/',handle((actor,req)=>(technician(req)?listTechnical:list)(actor,page.parse(req.query.page))));
 workOrdersRouter.get('/team',requireGlobalScope,canEdit,handle(team));
 workOrdersRouter.get('/source/:requestId/:quoteRevision',...quoteAccess,handle((actor,req)=>byOrigin(actor,
  origin.parse({requestId:req.params.requestId,quoteRevision:Number(req.params.quoteRevision)}))));
-workOrdersRouter.get('/:id',handle((actor,req)=>load(actor,id.parse(req.params.id))));
+workOrdersRouter.get('/:id',handle((actor,req)=>(technician(req)?loadTechnical:load)(actor,id.parse(req.params.id))));
 workOrdersRouter.post('/',requireGlobalScope,requirePermission('work_orders','create'),...quoteAccess,
  handle((actor,req)=>create(actor,createOrderInput.parse(req.body))));
 workOrdersRouter.patch('/:id/assignment',requireGlobalScope,canEdit,handle((actor,req)=>change(actor,id.parse(req.params.id),assignment.parse(req.body))));
-workOrdersRouter.patch('/:id/status',canEdit,handle((actor,req)=>change(actor,id.parse(req.params.id),progress.parse(req.body))));
+workOrdersRouter.patch('/:id/status',canEdit,handle((actor,req)=>(technician(req)?advanceTechnical:change)(actor,id.parse(req.params.id),progress.parse(req.body))));

@@ -22,19 +22,20 @@ export function WorkOrderActions({order,canAssign,onChange}:{order:Detail;canAss
   finally{setBusy(false);}
  }
  const next=nextStep(order.status);
+ const assigned=order.pricing?order.technician_id:null;
  if(order.status==='completed'||(!next&&!canAssign))return null;
  return <div className="card">
   <h3>Operação</h3>
   {canAssign&&teamError&&<p role="alert">{teamError}</p>}
   {error&&<p role="alert">{error} <button type="button" className="link-button" onClick={onChange}>Atualizar ordem</button></p>}
-  {canAssign&&team&&team.some(p=>p.id!==order.technician_id)?<form className="client-form work-order-form" onSubmit={e=>{
+  {canAssign&&team&&team.some(p=>p.id!==assigned)?<form className="client-form work-order-form" onSubmit={e=>{
    e.preventDefault();if(technician)void write('assignment',{technicianId:technician});
   }}>
    <label className="field">Técnico responsável<select required value={technician} disabled={busy} onChange={e=>setTechnician(e.target.value)}>
     <option value="">Escolher responsável</option>
-    {team.filter(p=>p.id!==order.technician_id).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}
+    {team.filter(p=>p.id!==assigned).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}
    </select></label>
-   <button type="submit" className="button primary" disabled={busy||!technician}>{order.technician_id?'Alterar responsável':'Atribuir responsável'}</button>
+   <button type="submit" className="button primary" disabled={busy||!technician}>{assigned?'Alterar responsável':'Atribuir responsável'}</button>
   </form>:canAssign&&team&&<p>Não há outros responsáveis elegíveis.</p>}
   {next&&<div className="client-actions"><button type="button" className="button users-secondary" disabled={busy} onClick={()=>{
    if(next.status!=='completed'||window.confirm('Concluir esta ordem? O estado não poderá voltar a ser alterado no MVP.'))

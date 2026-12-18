@@ -6,3 +6,7 @@
 !**/.env.example
 *.pem
 *.key
+
+# Exportações privadas do arquivo Sage.
+**/records.gz
+**/report.json

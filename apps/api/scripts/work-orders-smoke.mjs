@@ -8,6 +8,7 @@ import pg from 'pg';
 import {checkBeforeAssignment,checkAssigned} from './work-order-visibility-checks.mjs';
 import {checkTechnicianDatabase,checkTechnicianModuleGuards} from './technician-access-checks.mjs';
 import {checkTechnicalVisits} from './technical-visits-checks.mjs';
+import {prepareSageFixture} from './sage-checks.mjs';
 
 const {WORK_ORDERS_TEST_ADMIN, DATABASE_URL, WORK_ORDERS_TEST_FIXTURE} = process.env;
 function localTestDatabase(value){
@@ -21,6 +22,8 @@ assert.equal(new URL(DATABASE_URL).username,'valuzy_app');
 const db=new pg.Pool({connectionString:WORK_ORDERS_TEST_ADMIN});
 process.env.NODE_ENV='test';
 process.env.JWT_SECRET=randomUUID();
+const sage=await prepareSageFixture();
+process.env.SAGE_ARCHIVE_DIR=sage.directory;
 const {app}=await import('../dist/app.js');
 const {pool}=await import('../dist/db.js');
 const server=app.listen(0,'127.0.0.1');
@@ -30,6 +33,7 @@ const id=()=>randomUUID();
 const password=randomUUID();
 const suffix=id().slice(0,8);
 const developer=id(), approver=id(), technician=id(), disabled=id(), otherTechnician=id(), finance=id();
+const owner=id(),admin=id();
 const email=(role)=>`${role}-${suffix}@example.invalid`;
 let checks=0;
 async function request(method,path,{body,token,status=200,code}={}){
@@ -56,6 +60,9 @@ try{
  await db.query(`insert into valuzy_core.users(id,email,name,password_hash,role,status,must_change_password) values
   ($1,$3,'Segunda técnica de teste',$5,'technician','active',false),($2,$4,'Financeiro de teste',$5,'finance','active',false)`,
   [otherTechnician,finance,email('other'),email('finance'),hashed]);
+ await db.query(`insert into valuzy_core.users(id,email,name,password_hash,role,status,must_change_password) values
+  ($1,$3,'Proprietário de teste',$5,'owner','active',false),($2,$4,'Administrador de teste',$5,'admin','active',false)`,
+  [owner,admin,email('owner'),email('admin'),hashed]);
  await db.query(`insert into valuzy_core.user_permissions(user_id,module,can_view,can_approve,can_create,can_edit) values
   ($1,'requests',true,false,false,false),($1,'quotes',true,true,false,false),($1,'work_orders',true,false,false,false),
   ($1,'clients',true,false,false,false),($1,'inventory',true,false,false,false),($5,'requests',true,false,false,false),
@@ -71,6 +78,8 @@ try{
   (select (now() at time zone 'Europe/Lisbon')::date as clock) t`);
  const token=await login('developer'), approvalToken=await login('approver'), reader=await login('technician');
  const other=await login('other'), financeToken=await login('finance');
+ const ownerToken=await login('owner'),adminToken=await login('admin');
+ await sage.verify(request,token,[ownerToken,adminToken,approvalToken,reader,financeToken]);
  const call=(method,path,body,status=200,code)=>request(method,path,{token,body,status,code}).then(r=>r.data);
  const commercial=(method,path,body)=>request(method,path,{token:approvalToken,body}).then(r=>r.data);
  const {client}=await call('POST','/clients',{name:'Cliente fictício',kind:'company',nif:'',email:'',phone:'',address:'',
@@ -126,6 +135,10 @@ try{
  assert.equal(d.client_id,client.id);assert.equal(d.client_name,'Cliente fictício');assert.equal(d.request_version,current.version);
  assert.equal(d.quote_revision,2);assert.equal(d.status,'pending');
  assert.deepEqual(d.pricing,{currency:'EUR',baseCents:2250,taxCents:518,totalCents:2768});
+ for(const token of [ownerToken,adminToken]){
+  assert.deepEqual((await request('GET',order,{token})).data,d);
+  assert.equal((await request('GET','/work-orders',{token})).data.rows[0].id,d.id);
+ }
  assert.deepEqual(d.lines,[{item,reference:'MAT-OT',label:'Montagem da bancada',kind:'material',qty:'2,5',unit:'h',
   discount:'10',vat:'23',unitPriceCents:1000,netCents:2250,taxCents:518,totalCents:2768}]);
  assert.ok(!JSON.stringify(d).includes('Dado interno'));
@@ -176,16 +189,16 @@ try{
  await db.query("delete from valuzy_core.user_permissions where user_id=$1 and module='requests'",[technician]);
  await request('GET',path,{token:reader,status:403});
  await request('GET',`/work-orders/source/${source.id}/2`,{token:reader,status:403});
- assert.equal((await request('GET',order,{token:reader})).data.pricing,null);
+ assert.ok(!Object.hasOwn((await request('GET',order,{token:reader})).data,'pricing'));
  // Ordem ativa para a inspeção visual opcional da interface.
  if(WORK_ORDERS_TEST_FIXTURE){
   const browserOrigin=await acceptedOrder();
   const active=await call('POST','/work-orders',{...browserOrigin,operationalNotes:'Usar a entrada lateral'});
   await call('PATCH','/work-orders/'+active.id+'/assignment',{technicianId:technician,version:1});
   await writeFile(WORK_ORDERS_TEST_FIXTURE,JSON.stringify({email:email('developer'),technicianEmail:email('technician'),
-   password,orderId:active.id,otherId:unrelated.id,requestId:browserOrigin.requestId,...visitFixture}),{mode:0o600});
+   password,otherTechnicianId:otherTechnician,orderId:active.id,otherId:unrelated.id,requestId:browserOrigin.requestId,...visitFixture}),{mode:0o600});
  }
  console.log(`Percurso, permissões, concorrência, montantes e auditoria: ${checks} respostas HTTP verificadas.`);
 } finally {
- server.close();await pool.end();await db.end();
+ server.close();await pool.end();await db.end();await sage.clear();
 }

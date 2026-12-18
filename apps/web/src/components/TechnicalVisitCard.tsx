@@ -1,8 +1,11 @@
 import {useState,type FormEvent} from 'react';
 import {reportFields,saveTechnicalVisit,visitSchedule,type TechnicalReport,type TechnicalVisit} from '../lib/technical-visits';
+import {isVisitDenied} from '../lib/revalidate-visit';
 import {TechnicalReportDetails} from './TechnicalReportDetails';
 
-export function TechnicalVisitCard({visit,canEdit,onSaved}:{visit:TechnicalVisit;canEdit:boolean;onSaved:(finish:boolean)=>void}){
+export function TechnicalVisitCard({visit,canEdit,onSaved,onDenied}:{
+ visit:TechnicalVisit;canEdit:boolean;onSaved:(finish:boolean)=>void;onDenied:(error:unknown)=>void
+}){
  const [error,fail]=useState('');
  const [busy,working]=useState(false);
  const [outcome,setOutcome]=useState(visit.outcome??'');
@@ -14,7 +17,10 @@ export function TechnicalVisitCard({visit,canEdit,onSaved}:{visit:TechnicalVisit
   const values=Object.fromEntries(reportFields.map(([key])=>[key,String(data.get(key)??'')])) as TechnicalReport;
   working(true);fail('');
   try{await saveTechnicalVisit(visit,values,finish);onSaved(finish);}
-  catch(e){fail(e instanceof Error?e.message:'Não foi possível guardar a visita.');}
+  catch(e){
+   if(isVisitDenied(e))onDenied(e);
+   else fail(e instanceof Error?e.message:'Não foi possível guardar a visita.');
+  }
   finally{working(false);}
  }
  const editable=canEdit&&visit.status==='scheduled';

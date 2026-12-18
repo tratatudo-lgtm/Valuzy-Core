@@ -53,8 +53,11 @@ export async function checkTechnicalVisits({db,request,call,clientId,fields,cloc
  await call('GET',list,undefined,403);
  const aList=await own('GET',list),bList=await theirs('GET',list);
  assert.deepEqual(aList.rows.map(r=>r.id),[a.id]);
+ assert.deepEqual(Object.keys(aList.rows[0]).sort(),['client','date','id','minutes','site','status','time']);
  assert.deepEqual(bList.rows.map(r=>r.id),[b.id]);
  const v=await own('GET',visitPath(a.id));
+ assert.deepEqual(Object.keys(v).sort(),['client','contact','date','id','materials','measurements','minutes',
+  'observations','outcome','report_version','site','started','status','time','version']);
  assert.equal(v.site,'Rua de teste A');assert.equal(v.contact,fields.contact);assert.equal(v.client,'Cliente fictício');
  assert.doesNotMatch(JSON.stringify(v),/Condição comercial|Descrição interna|requests|pricing|result|technician/);
  assert.deepEqual(await own('GET',visitPath(b.id),{status:404}),await own('GET',visitPath(notFound),{status:404}));

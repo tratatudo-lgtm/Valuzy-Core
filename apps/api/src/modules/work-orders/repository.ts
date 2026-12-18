@@ -1,16 +1,10 @@
 import type {PoolClient} from 'pg';
-import {withTransaction} from '../../db';
 import {AppError} from '../../lib/errors';
 import {readApprovedWorkOrderSource} from '../quotes/work-order-source';
 import type {Assignment,CreateOrder,Origin,Progress} from './model';
 import {detail,joinSales,summary} from './projection';
 
-function scope<T>(actor:string,fn:(c:PoolClient)=>Promise<T>){
- return withTransaction(async c=>{
-  await c.query("select set_config('valuzy_core.business_actor',$1,true)",[actor]);
-  return fn(c);
- });
-}
+import {withBusinessActor as scope} from './scope';
 
 export function list(actor:string,page:number){
  return scope(actor,async c=>{

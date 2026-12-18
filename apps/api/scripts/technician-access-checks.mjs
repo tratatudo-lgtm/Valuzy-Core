@@ -36,11 +36,14 @@ export async function checkTechnicianDatabase({db,actor,order,other,stock}) {
    (select count(*)::int from valuzy_core.visits) as visits,
    (select count(*)::int from valuzy_core.work_order_sales) as sales,
    (select count(*)::int from valuzy_core.work_orders where id=$2) as other,
-   (select snapshot from valuzy_core.work_orders where id=$1) as own,
+   (select count(*)::int from valuzy_core.work_orders where id=$1) as raw_own,
+   (select to_jsonb(t) from valuzy_core.technical_work_order_rows($1,0) t) as own,
+   (select count(*)::int from valuzy_core.technical_work_order_rows($2,0)) as projected_other,
    valuzy_core.work_order_stock($1) as stock,valuzy_core.work_order_stock($2) as other_stock`,[order,other]);
   assert.deepEqual(row,{quotes:0,clients:0,items:0,counts:0,requests:0,visits:0,sales:0,other:0,
-   own:{reference:row.own.reference,site:row.own.site,clientName:'Cliente fictício',contact:'Receção',
-    operationalNotes:'Usar a entrada lateral',lines:[{label:'Montagem da bancada',qty:'2,5',unit:'h',
-     reference:stock.reference,item:stock.item}]},stock:[stock.count],other_stock:[]});
+   raw_own:0,projected_other:0,own:{id:order,status:'assigned',version:2,technician_name:'Técnica de teste',
+    site:'Lisboa · Local de teste',client_name:'Cliente fictício',contact:'Receção',
+    operational_notes:'Usar a entrada lateral',lines:[{label:'Montagem da bancada',qty:'2,5',unit:'h',
+     reference:stock.reference}],stock:[stock.count]},stock:[stock.count],other_stock:[]});
  }finally{await c.query('rollback');c.release();}
 }

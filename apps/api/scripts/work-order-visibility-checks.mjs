@@ -23,15 +23,16 @@ export async function checkBeforeAssignment({request,call,reader,commercial,fina
 export async function checkAssigned({request,call,reader,other,order,origin,another,otherOrigin,id,stock}){
  const source=({requestId,quoteRevision})=>`/work-orders/source/${requestId}/${quoteRevision}`;
  const {data,response}=await request('GET',order,{token:reader});
- assert.equal(data.pricing,null);
+ const summaryKeys=['client_name','id','site','status','technician_name','version'];
+ assert.deepEqual(Object.keys(data).sort(),[...summaryKeys,'contact','lines','operational_notes','stock'].sort());
  assert.deepEqual(data.lines,[{label:'Montagem da bancada',qty:'2,5',unit:'h',reference:'MAT-OT'}]);
  assert.equal(data.contact,'Receção');
- assert.equal(data.reference,null);
  assert.equal(data.operational_notes,'Usar a entrada lateral');
  assert.deepEqual(data.stock,[stock]);
  assert.equal(response.headers.get('cache-control'),'no-store');
  const {data:mine}=await request('GET','/work-orders',{token:reader});
- assert.deepEqual(mine.rows.map(({id,pricing})=>({id,pricing})),[{id,pricing:null}]);
+ assert.deepEqual(mine.rows.map(row=>row.id),[id]);
+ assert.deepEqual(Object.keys(mine.rows[0]).sort(),summaryKeys);
  assert.equal(mine.more,false);
  assert.deepEqual((await request('GET','/work-orders?page=2',{token:reader})).data,{rows:[],more:false});
  assert.equal((await call('GET',source(origin))).id,id);

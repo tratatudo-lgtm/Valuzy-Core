@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
+import { archiveFile } from './source';
 
 type Source=[string,number,number,string,Record<string,string>];
 export function indexRows(input:Source[]){
@@ -19,7 +20,7 @@ export function indexRows(input:Source[]){
 let cache:ReturnType<typeof indexRows>|undefined;
 export async function searchArchive(input:{kind:string;q:string;page:number;repeated:boolean}){
   if(!cache){
-    const gz=await readFile('/run/valuzy-sage/records.gz');
+    const gz=await readFile(archiveFile('records.gz'));
     const data=await promisify(gunzip)(gz);
     cache=indexRows(JSON.parse(data.toString('utf8')));
   }

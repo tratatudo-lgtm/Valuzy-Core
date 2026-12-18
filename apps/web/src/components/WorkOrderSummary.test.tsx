@@ -19,7 +19,8 @@ const render=(order:Detail,canOpenQuote=true)=>renderToStaticMarkup(
 
 describe('Resumo de ordem de trabalho',()=>{
  it('mostra só os dados operacionais se a API não entregar preços',()=>{
-  const html=render({...common,pricing:null,lines:[line],stock:[{reference:'BANCADA',qty:'4.500',unit:'h',asOf:'2026-12-18'}]});
+  const {id,status,version,technician_name,site,client_name,contact,operational_notes}=common;
+  const html=render({id,status,version,technician_name,site,client_name,contact,operational_notes,lines:[line],stock:[{reference:'BANCADA',qty:'4.500',unit:'h',asOf:'2026-12-18'}]});
   expect(html).toContain('Trabalhos a executar');
   expect(html).toContain('Montar bancada');
   expect(html).toContain('BANCADA');
