@@ -30,7 +30,7 @@ export const config = {
   databaseUrl: parsed.data.DATABASE_URL,
   jwtSecret: parsed.data.JWT_SECRET,
   webOrigin: parsed.data.WEB_ORIGIN,
-  cookieSecure: parsed.data.COOKIE_SECURE,
+  cookieSecure: parsed.data.NODE_ENV === 'production' || parsed.data.COOKIE_SECURE,
   trustProxy: parsed.data.TRUST_PROXY,
   sessionHours: parsed.data.SESSION_HOURS,
   isProduction: parsed.data.NODE_ENV === 'production'

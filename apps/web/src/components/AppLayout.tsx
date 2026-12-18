@@ -1,22 +1,37 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { apiRequest } from '../lib/api';
+import type { PermissionsData } from '../lib/permissions';
 
 const roleLabels: Record<string, string> = {
   owner: 'Proprietário',
   admin: 'Administrador',
+  developer: 'Programador',
   commercial: 'Comercial',
   technician: 'Técnico',
   finance: 'Financeiro'
 };
 
-const upcomingModules = [
-  { section: 'Comercial', items: ['Clientes', 'Leads', 'Orçamentos'] },
-  { section: 'Operação', items: ['Ordens de trabalho', 'Agenda', 'Inventário'] },
-  { section: 'Financeiro', items: ['Faturação', 'Contas correntes'] }
-];
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const pathname = useLocation().pathname;
+  const pageTitle = pathname.startsWith('/staff/quotes')?'Orçamentos': pathname==='/staff/calendar'?'Agenda': pathname==='/staff/requests'?'Pedidos e intervenções': pathname==='/staff/company'?'Configurações da empresa': pathname==='/staff/suppliers'?'Fornecedores':pathname==='/staff/inventory'?'Inventário': pathname==='/staff/sage' ? 'Arquivo Sage' : pathname === '/staff/clients' ? 'Clientes' : pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [access,setAccess]=useState<PermissionsData|null>(null);
+  useEffect(()=>{
+    let active=true;
+    setAccess(null);
+    if(user) apiRequest<PermissionsData>('/permissions/me')
+      .then(data=>{if(active)setAccess(data);})
+      .catch(()=>{if(active)setAccess(null);});
+    return ()=>{active=false;};
+  },[user?.id,pathname]);
+  const visible=access?.catalog.filter(m=>access.permissions.some(p=>p.module===m.id && p.view)) ?? [];
+  const upcomingModules=[...new Set(visible.map(m=>m.group))].map(section=>({
+    section,items:visible.filter(m=>m.group===section).map(m=>m.label)
+  }));
 
   if (!user) {
     return null;
@@ -24,7 +39,7 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className={`sidebar${menuOpen ? " menu-open" : ""}`}>
         <div className="sidebar-brand">
           <div className="brand-mark small">V</div>
           <div>
@@ -33,17 +48,48 @@ export function AppLayout() {
           </div>
         </div>
 
-        <nav className="sidebar-nav" aria-label="Navegação principal">
+        <button className="mobile-menu" type="button" aria-expanded={menuOpen} aria-controls="staff-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "Fechar menu" : "☰ Menu"}</button>
+        <nav id="staff-menu" className="sidebar-nav" aria-label="Navegação principal">
           <p className="nav-label">Geral</p>
-          <NavLink to="/" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <NavLink onClick={() => setMenuOpen(false)} to="/staff" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
             <span className="nav-dot" />
             Visão geral
           </NavLink>
 
+          {user.role === 'developer' && (
+            <NavLink onClick={() => setMenuOpen(false)} to="/staff/developer" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+              <span className="nav-dot" /> Painel do programador
+            </NavLink>
+          )}
+
+          {['developer', 'admin'].includes(user.role) && (
+            <NavLink onClick={() => setMenuOpen(false)} to="/staff/users" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+              <span className="nav-dot" /> Utilizadores
+            </NavLink>
+          )}
+
+          {['developer','admin'].includes(user.role) && (
+            <NavLink onClick={()=>setMenuOpen(false)} to="/staff/audit" className={({isActive})=>`nav-item${isActive?' active':''}`}>
+              <span className="nav-dot"/> Auditoria
+            </NavLink>
+          )}
+
+          <NavLink onClick={() => setMenuOpen(false)} to="/staff/change-password" className="nav-item">
+            <span className="nav-dot" /> Alterar palavra-passe
+          </NavLink>
+
+          {['owner','admin','developer'].includes(user.role)&&
+            <NavLink to="/staff/company" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Configurações da empresa</NavLink>}
+          {['owner','admin','developer'].includes(user.role)&&
+            <NavLink to="/staff/suppliers" className="nav-item" onClick={()=>setMenuOpen(false)}>
+              <span className="nav-dot"/>Fornecedores
+            </NavLink>}
           {upcomingModules.map((group) => (
             <div key={group.section}>
               <p className="nav-label">{group.section}</p>
-              {group.items.map((item) => (
+              {group.items.map((item) => item==='Orçamentos' ? (<NavLink key={item} to="/staff/quotes" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Orçamentos</NavLink>) : item==='Agenda' ? (<NavLink key={item} to="/staff/calendar" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Agenda</NavLink>) : item==='Pedidos' ? (<NavLink key={item} to="/staff/requests" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Pedidos e intervenções</NavLink>) : item==='Inventário' ? (<NavLink key={item} to="/staff/inventory" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Inventário</NavLink>) : item==='Clientes' ? (
+                <NavLink key={item} to="/staff/clients" onClick={()=>setMenuOpen(false)} className={({isActive})=>`nav-item${isActive?' active':''}`}><span className="nav-dot"/>Clientes</NavLink>
+              ) : (
                 <span key={item} className="nav-item disabled" aria-disabled="true">
                   <span className="nav-dot" />
                   {item}
@@ -68,10 +114,10 @@ export function AppLayout() {
       <div className="workspace">
         <header className="topbar">
           <div>
-            <p className="eyebrow">Backoffice</p>
-            <h1>Visão geral</h1>
+            <p className="eyebrow">Portal de funcionários</p>
+            <h1>{pageTitle}</h1>
           </div>
-          <span className="phase-badge">Fase 0 · Fundação</span>
+          <span className="phase-badge">Fase 1 · Comercial</span>
         </header>
 
         <main className="content">

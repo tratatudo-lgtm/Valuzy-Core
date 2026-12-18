@@ -7,6 +7,7 @@ type LoginRecord = {
   email: string;
   password_hash: string;
   role: Role;
+  mustChangePassword: boolean;
 };
 
 export async function findLoginRecord(email: string): Promise<LoginRecord | null> {
@@ -15,8 +16,8 @@ export async function findLoginRecord(email: string): Promise<LoginRecord | null
             name,
             email,
             password_hash,
-            role
-       from users
+            role, must_change_password as "mustChangePassword"
+       from valuzy_core.users
       where lower(email) = lower($1)
         and status = 'active'
       limit 1`,
@@ -31,8 +32,8 @@ export async function findSessionUser(userId: string): Promise<SessionUser | nul
     `select id,
             name,
             email,
-            role
-       from users
+            role, must_change_password as "mustChangePassword"
+       from valuzy_core.users
       where id = $1
         and status = 'active'
       limit 1`,

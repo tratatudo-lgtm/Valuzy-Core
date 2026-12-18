@@ -1,0 +1,12 @@
+.sage h2 {margin:16px 0 8px;font-size:1.28rem}
+.sage-controls {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.sage form {align-items:end}
+.sage .field {flex:1 1 260px;min-width:0}
+.sage details {border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.sage summary {cursor:pointer;padding:16px 0;line-height:1.5}
+.sage em {color:#915300;font-size:.86rem}
+.sage dl div {display:flex;flex-wrap:wrap;gap:6px;padding:5px 0}
+.sage dt {color:var(--muted);flex:0 1 160px}
+.sage dd {margin:0;flex:1 1 160px}
+.sage small {display:block;margin-bottom:16px;color:var(--muted)}
+.sage a {color:var(--ink)}

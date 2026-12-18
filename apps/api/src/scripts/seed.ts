@@ -29,13 +29,13 @@ async function main(): Promise<void> {
     const passwordHash = await bcrypt.hash(env.SEED_ADMIN_PASSWORD, 12);
 
     const existing = await client.query<{ id: string }>(
-      'select id from users where lower(email) = lower($1)',
+      'select id from valuzy_core.users where lower(email) = lower($1)',
       [env.SEED_ADMIN_EMAIL]
     );
 
     if (existing.rows[0]) {
       await client.query(
-        `update users
+        `update valuzy_core.users
             set name = $2,
                 password_hash = $3,
                 role = 'owner',
@@ -45,7 +45,7 @@ async function main(): Promise<void> {
       );
     } else {
       await client.query(
-        `insert into users (email, name, password_hash, role)
+        `insert into valuzy_core.users (email, name, password_hash, role)
          values (lower($1), $2, $3, 'owner')`,
         [env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_NAME, passwordHash]
       );

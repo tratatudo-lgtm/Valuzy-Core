@@ -1,10 +1,11 @@
-export const ROLES = ['owner', 'admin', 'commercial', 'technician', 'finance'] as const;
+export const ROLES = ['owner', 'admin', 'developer', 'commercial', 'technician', 'finance'] as const;
 
 export type Role = (typeof ROLES)[number];
 
 export type AuthContext = {
   userId: string;
   role: Role;
+  mustChangePassword?: boolean;
 };
 
 export type SessionUser = {
@@ -12,4 +13,5 @@ export type SessionUser = {
   name: string;
   email: string;
   role: Role;
+  mustChangePassword: boolean;
 };

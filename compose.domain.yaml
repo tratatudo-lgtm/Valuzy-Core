@@ -1,0 +1,13 @@
+services:
+  api:
+    environment:
+      WEB_ORIGIN: https://valuzy.duckdns.org
+    group_add:
+      - "${SAGE_ARCHIVE_GID:-1002}"
+    volumes:
+      - type: bind
+        source: ${HOME}/.config/valuzy-core/sage
+        target: /run/valuzy-sage
+        read_only: true
+        bind:
+          create_host_path: false

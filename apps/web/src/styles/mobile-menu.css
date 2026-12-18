@@ -1,0 +1,21 @@
+.mobile-menu { display: none; }
+@media (max-width: 900px) {
+  .app-shell { display: block; min-width: 0; }
+  .sidebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px 16px; }
+  .mobile-menu { display: block; background: var(--navy-soft); color: white; border: 1px solid #526177; border-radius: 8px; min-height: 44px; padding: 8px 14px; cursor: pointer; }
+  .sidebar-nav { display: none; grid-column: 1 / -1; }
+  .menu-open .sidebar-nav { display: grid; overflow: visible; gap: 12px; }
+  .menu-open .sidebar-nav > div { display: grid; }
+  .menu-open .nav-label, .menu-open .sidebar-nav > div > .nav-label { display: block; }
+  .nav-item { min-height: 44px; font-size: 15px; white-space: normal; }
+  .sidebar-foot { grid-column: 1 / -1; flex-wrap: wrap; gap: 8px; }
+  .sidebar-user { font-size: 13px; margin-left: 0; }
+  .link-button { margin-left: auto; min-height: 44px; font-size: 14px; }
+  .topbar { flex-wrap: wrap; padding: 16px; }
+  .content { padding: 16px 14px 32px; }
+  .dashboard, .grid-two { gap: 14px; }
+  .hero-card, .flow-card, .card, .empty-state { padding: 18px; gap: 16px; }
+  .hero-card h2 { font-size: 24px; }
+  .checklist li { flex-wrap: wrap; }
+  .field input { font-size: 16px; }
+}

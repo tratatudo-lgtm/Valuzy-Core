@@ -1,0 +1,6 @@
+#quote-print { display:none }
+@media print {
+ body.printing-quote > *:not(#quote-print), body:has(> #quote-print) > *:not(#quote-print) {display:none!important}
+ #quote-print { display:block!important; color:#111; background:white; font:11pt/1.45 sans-serif }
+ #quote-print section { break-inside:avoid; padding:8pt 0; border-bottom:1px solid #ccc }
+}

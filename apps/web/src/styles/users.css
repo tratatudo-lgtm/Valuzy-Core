@@ -1,0 +1,15 @@
+.users-link { display: inline-block; margin-top: 16px; color: var(--accent-dark); font-weight: 700; }
+.users-head { flex-wrap: wrap; gap: 12px; }
+.users-form { display: grid; gap: 14px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.users-form select { width: 100%; padding: 12px; border: 1px solid #d0d5dd; border-radius: 10px; background: white; font: inherit; }
+.users-show { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.users-page .form-error, .users-notice { margin-top: 12px; }
+.users-notice { color: var(--ok); font-size: 14px; }
+.users-list { display: grid; margin-top: 12px; }
+.users-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.user-info { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.user-info span { font-size: 13px; color: var(--muted); }
+.user-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.user-status { font-size: 12px; font-weight: 700; color: var(--muted); }
+.user-status.active { color: var(--ok); }
+.users-secondary { color: var(--ink); background: white; border-color: var(--line); min-height: 44px; }

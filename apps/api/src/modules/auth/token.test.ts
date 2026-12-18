@@ -12,6 +12,11 @@ describe('sessão', () => {
     expect(claim).toEqual({ sub: 'user-1', role: 'admin' });
   });
 
+  it('aceita o perfil de programador', () => {
+    const token = signSession({ sub: 'user-2', role: 'developer' }, secret, 1);
+    expect(verifySession(token, secret)).toEqual({ sub: 'user-2', role: 'developer' });
+  });
+
   it('rejeita token assinado com outro segredo', () => {
     const token = signSession({ sub: 'user-1', role: 'admin' }, secret, 1);
     expect(verifySession(token, otherSecret)).toBeNull();
