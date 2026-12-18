@@ -24,3 +24,13 @@ describe('condições comerciais',()=>{
  });
  it('limita as observações',()=>expect(clientInput.safeParse({...base,notes:'a'.repeat(4001)}).success).toBe(false));
 });
+
+it('conserva os opcionais omitidos como null após a atualização do Zod',()=>{
+ expect(clientInput.parse(base)).toMatchObject({clientNumber:null,postalCity:null,zone:null,paymentTerms:null,notes:null,discount:null});
+});
+it('mantém a edição completa obrigatória e normaliza os campos vazios',()=>{
+ expect(clientUpdate.safeParse({data:base,version:1}).success).toBe(false);
+ const data={...base,clientNumber:'',postalCity:'',zone:'',paymentTerms:'',notes:'',discount:''};
+ expect(clientUpdate.parse({data,version:1}).data).toMatchObject({clientNumber:null,postalCity:null,discount:null});
+ expect(clientUpdate.safeParse({data:{...data,unexpected:'x'},version:1}).success).toBe(false);
+});
