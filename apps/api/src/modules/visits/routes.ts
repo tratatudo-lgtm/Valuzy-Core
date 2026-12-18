@@ -9,7 +9,7 @@ import {list,save,team} from './repository';
 const messages:Record<string,string>={
  '23505':'Já existe uma visita ativa para este pedido. Consulte a agenda.',
  V0002:'O pedido mudou ou não está em preparação de visita.',
- V0003:'Escolha um responsável ativo com acesso à agenda e aos pedidos.',
+ V0003:'Escolha um responsável ativo com acesso à Agenda.',
  V0004:'Escolha uma data e hora futuras.',
  V0005:'O responsável já tem uma visita neste horário.',
  V0006:'A visita ainda não começou.'

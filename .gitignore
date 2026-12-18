@@ -5,3 +5,7 @@ dist/
 !.env.example
 *.log
 .DS_Store
+
+# Exportações privadas do arquivo Sage (nunca guardar no repositório).
+records.gz
+report.json

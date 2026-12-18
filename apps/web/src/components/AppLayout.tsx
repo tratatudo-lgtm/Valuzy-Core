@@ -17,7 +17,10 @@ const roleLabels: Record<string, string> = {
 export function AppLayout() {
   const { user, logout } = useAuth();
   const pathname = useLocation().pathname;
-  const pageTitle = pathname.startsWith('/staff/quotes')?'Orçamentos': pathname==='/staff/calendar'?'Agenda': pathname==='/staff/requests'?'Pedidos e intervenções': pathname==='/staff/company'?'Configurações da empresa': pathname==='/staff/suppliers'?'Fornecedores':pathname==='/staff/inventory'?'Inventário': pathname==='/staff/sage' ? 'Arquivo Sage' : pathname === '/staff/clients' ? 'Clientes' : pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
+  const technician=user?.role==='technician';
+  const visitsPath=technician?'/staff/technical-visits':'/staff/calendar';
+  const visitsLabel=technician?'Visitas atribuídas':'Agenda';
+  const pageTitle = pathname.startsWith('/staff/work-orders')?'Ordens de trabalho': pathname.startsWith('/staff/quotes')?'Orçamentos': pathname.startsWith('/staff/technical-visits')?'Visitas atribuídas': pathname==='/staff/calendar'?'Agenda': pathname==='/staff/requests'?'Pedidos e intervenções': pathname==='/staff/company'?'Configurações da empresa': pathname==='/staff/suppliers'?'Fornecedores':pathname==='/staff/inventory'?'Inventário': pathname==='/staff/sage' ? 'Arquivo Sage' : pathname === '/staff/clients' ? 'Clientes' : pathname === '/staff/audit' ? 'Auditoria' : pathname === '/staff/developer' ? 'Painel do programador' : pathname.endsWith('/permissions') ? 'Permissões do funcionário' : pathname === '/staff/users' ? 'Gestão de utilizadores' : 'Visão geral';
   const [menuOpen, setMenuOpen] = useState(false);
   const [access,setAccess]=useState<PermissionsData|null>(null);
   useEffect(()=>{
@@ -87,7 +90,9 @@ export function AppLayout() {
           {upcomingModules.map((group) => (
             <div key={group.section}>
               <p className="nav-label">{group.section}</p>
-              {group.items.map((item) => item==='Orçamentos' ? (<NavLink key={item} to="/staff/quotes" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Orçamentos</NavLink>) : item==='Agenda' ? (<NavLink key={item} to="/staff/calendar" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Agenda</NavLink>) : item==='Pedidos' ? (<NavLink key={item} to="/staff/requests" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Pedidos e intervenções</NavLink>) : item==='Inventário' ? (<NavLink key={item} to="/staff/inventory" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Inventário</NavLink>) : item==='Clientes' ? (
+              {group.items.map((item) => item==='Ordens de trabalho' ? (
+                <NavLink key={item} to="/staff/work-orders" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Ordens de trabalho</NavLink>
+              ) : item==='Orçamentos' ? (<NavLink key={item} to="/staff/quotes" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Orçamentos</NavLink>) : item==='Agenda' ? (<NavLink key={item} to={visitsPath} className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>{visitsLabel}</NavLink>) : item==='Pedidos' ? (<NavLink key={item} to="/staff/requests" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Pedidos e intervenções</NavLink>) : item==='Inventário' ? (<NavLink key={item} to="/staff/inventory" className="nav-item" onClick={()=>setMenuOpen(false)}><span className="nav-dot"/>Inventário</NavLink>) : item==='Clientes' ? (
                 <NavLink key={item} to="/staff/clients" onClick={()=>setMenuOpen(false)} className={({isActive})=>`nav-item${isActive?' active':''}`}><span className="nav-dot"/>Clientes</NavLink>
               ) : (
                 <span key={item} className="nav-item disabled" aria-disabled="true">

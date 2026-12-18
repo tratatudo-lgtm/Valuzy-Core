@@ -1,7 +1,10 @@
+import { WorkOrdersPage } from './pages/WorkOrdersPage';
 import { QuotesPage } from './pages/QuotesPage';
 import { CalendarPage } from './pages/CalendarPage';
+import { TechnicalVisitsPage } from './pages/TechnicalVisitsPage';
+import { TechnicalVisitDetailPage } from './pages/TechnicalVisitDetailPage';
 import { RequestsPage } from './pages/RequestsPage';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
 import { useAuth } from './auth';
 import { AppLayout } from './components/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
@@ -26,6 +29,16 @@ import { RecordsPage } from './pages/RecordsPage';
 
 function SageRoute(){
   return useAuth().user?.role==='developer'?<SagePage/>:<Navigate to="/staff" replace/>;
+}
+
+function CalendarRoute(){
+  return useAuth().user?.role==='technician'?<Navigate to="/staff/technical-visits" replace/>:<CalendarPage/>;
+}
+
+function TechnicalVisitsRoute(){
+  const {id}=useParams();
+  if(useAuth().user?.role!=='technician')return <Navigate to="/staff/calendar" replace/>;
+  return id?<TechnicalVisitDetailPage/>:<TechnicalVisitsPage/>;
 }
 
 function AuditRoute() {
@@ -84,7 +97,11 @@ export function App() {
           <Route path="sage" element={<SageRoute/>}/>
           <Route path="quotes" element={<QuotesPage/>}/>
           <Route path="quotes/:id" element={<QuotesPage/>}/>
-          <Route path="calendar" element={<CalendarPage/>}/>
+          <Route path="work-orders" element={<WorkOrdersPage/>}/>
+          <Route path="work-orders/:id" element={<WorkOrdersPage/>}/>
+          <Route path="calendar" element={<CalendarRoute/>}/>
+          <Route path="technical-visits" element={<TechnicalVisitsRoute/>}/>
+          <Route path="technical-visits/:id" element={<TechnicalVisitsRoute/>}/>
           <Route path="requests" element={<RequestsPage/>}/>
           <Route path="company" element={<CompanyPage/>}/>
           <Route path="suppliers" element={<RecordsPage key="suppliers" section="suppliers"/>}/>

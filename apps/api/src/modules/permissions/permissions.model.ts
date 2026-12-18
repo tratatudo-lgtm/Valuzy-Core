@@ -18,12 +18,17 @@ export type Action = (typeof ACTIONS)[number];
 export type ModulePermission = { module: ModuleId } & Record<Action,boolean>;
 
 export const fullAccess = (role: Role) => ['developer','admin','owner'].includes(role);
+export function permitsRoleAction(role: Role, module: ModuleId, action: Action) {
+  return role !== 'technician' || ((module === 'work_orders' || module === 'calendar') && (action === 'view' || action === 'edit'));
+}
 export function effectivePermissions(role: Role, stored: ModulePermission[]): ModulePermission[] {
   return MODULES.map(({id}) => {
     if(fullAccess(role)) return {module:id,view:true,create:true,edit:true,approve:true};
     const row=stored.find(p=>p.module===id);
-    const view=row?.view===true;
-    return {module:id,view,create:view && row?.create===true,edit:view && row?.edit===true,approve:view && row?.approve===true};
+    const view=permitsRoleAction(role,id,'view') && row?.view===true;
+    return {module:id,view,create:view && permitsRoleAction(role,id,'create') && row?.create===true,
+      edit:view && permitsRoleAction(role,id,'edit') && row?.edit===true,
+      approve:view && permitsRoleAction(role,id,'approve') && row?.approve===true};
   });
 }
 export function allowed(matrix: ModulePermission[], module: ModuleId, action: Action) {

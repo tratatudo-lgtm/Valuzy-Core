@@ -33,8 +33,10 @@ export function load(actor:string,id:string){
    valuzy_core.quote_company_ready(q.document->'company') as company_ready
    from valuzy_core.quote_versions q left join valuzy_core.users u on u.id=q.decided_by
    where q.request_id=$1 order by q.revision desc`,[id]);
-  const visits=await c.query(`select result,starts_at from valuzy_core.visits
-    where request_id=$1 and status='done' order by starts_at desc limit 10`,[id]);
+  const visits=await c.query(`select v.result,v.starts_at,
+   (select jsonb_build_object('observations',t.observations,'measurements',t.measurements,
+    'materials',t.materials,'outcome',t.outcome) from valuzy_core.visit_technical_reports t where t.visit_id=v.id) as technical_report
+   from valuzy_core.visits v where v.request_id=$1 and v.status='done' order by v.starts_at desc limit 10`,[id]);
   return {request,versions:rows.map((v,i)=>({...v,status:quoteStatus(v,v.document.validUntil,request.today,i>0)})),visits:visits.rows};
  });
 }

@@ -3,6 +3,7 @@ import {Link,useSearchParams} from 'react-router-dom';
 import {apiRequest} from '../lib/api';
 import type {PermissionsData} from '../lib/permissions';
 import {today,VisitForm,type Visit} from '../components/VisitForm';
+import {TechnicalReportDetails} from '../components/TechnicalReportDetails';
 
 const labels={scheduled:'Marcada',done:'Concluída',cancelled:'Cancelada'};
 type Result={rows:Visit[];more:boolean};
@@ -41,6 +42,7 @@ export function CalendarPage(){
    <p>{v.responsible} · {v.site}</p><p>{v.contact}</p>
    <p style={{whiteSpace:'pre-wrap'}}>{v.description}</p>
    {v.result&&<p style={{whiteSpace:'pre-wrap'}}>{v.status==='done'?'Resultado':'Motivo'} · {v.result}</p>}
+   {v.technical_report&&<details><summary>Ficha técnica da visita</summary><TechnicalReportDetails report={v.technical_report}/></details>}
    {edit&&v.status==='scheduled'&&!form&&<div className="client-actions">
     <button className="button users-secondary" onClick={()=>open({target:v,mode:'schedule'})}>Remarcar</button>
     {v.started&&<button className="button primary" onClick={()=>open({target:v,mode:'done'})}>Concluir</button>}

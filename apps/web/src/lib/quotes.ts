@@ -9,7 +9,9 @@ export type QuoteStatus='accepted'|'declined'|'draft'|'sent'|'expired'|'supersed
 export type Version={revision:number;request_version:number;created_at:string;document:Document;
  decision:'accepted'|'declined'|null;evidence:string|null;decided_at:string|null;status:QuoteStatus;
  sent_at:string|null;sent_date:string|null;created_date:string;response_earliest:string|null;company_ready:boolean;decided_by_name:string|null;response_date:string|null;response_channel:string|null};
-export type Detail={visits:{starts_at:string;result:string}[];request:{today:string;version:number;stage:string;client:string|null;site:string;
+import type {TechnicalReport} from './technical-visits';
+
+export type Detail={visits:{starts_at:string;result:string;technical_report:TechnicalReport|null}[];request:{today:string;version:number;stage:string;client:string|null;site:string;
  company:Company|null;company_ready:boolean;discount_pct:string|null};versions:Version[]};
 export type Summary={request_id:string;revision:number;reference:string;total:number;client:string;status:QuoteStatus};
 export const state=(v:QuoteStatus)=>({accepted:'Aprovado',declined:'Rejeitado',draft:'Rascunho',sent:'Enviado',
