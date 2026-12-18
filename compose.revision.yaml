@@ -1,0 +1,9 @@
+services:
+  api:
+    build:
+      labels:
+        org.opencontainers.image.revision: ${VALUZY_REVISION:?Set VALUZY_REVISION}
+  web:
+    build:
+      labels:
+        org.opencontainers.image.revision: ${VALUZY_REVISION:?Set VALUZY_REVISION}
